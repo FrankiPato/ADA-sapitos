@@ -49,6 +49,45 @@ La notación del diagrama no muestra todas las restricciones, así que las recog
 | `REGISTRO_AUDITORIA` solo admite inserciones: no se modifican ni se borran filas | NFR-21 |
 | Una factura emitida no se modifica; solo cambian su `estado` y `recordatorios_pausados` | RB-10 |
 
+Los valores que admiten las columnas de estado aparecen también como nota en el diagrama, junto a `CLIENTE`, `SUSCRIPCION`, `FACTURA` y `PAGO`, con los mismos nombres que las enumeraciones del diagrama de clases.
+
+## Reglas que afectan a varias tablas
+
+Algunas reglas de negocio no se cumplen con una sola restricción, porque combinan el estado de la suscripción, las facturas y los pagos. Estas son las tres más importantes y cómo se mantienen consistentes.
+
+### Baja de un cliente con deuda (RB-14, Q-01)
+
+1. **Consulta que detecta la deuda** (`ServicioClientes.comprobarBaja`, CU-17):
+   ```sql
+   SELECT id_factura, numero, total
+   FROM FACTURA
+   WHERE id_cliente = :cliente
+     AND estado IN ('EMITIDA', 'ENVIADA', 'ENVIO_FALLIDO', 'VENCIDA',
+                    'EN_DISPUTA', 'DIFERENCIA_IMPORTE');
+   ```
+2. **La baja no se rechaza.** Con la hipótesis actual (Q-01), la deuda no impide la baja: se avisa al usuario y, si confirma, se crea la fila en `BAJA` y el cliente pasa a `BAJA_SOLICITADA`.
+3. **En la fecha efectiva**, en una sola transacción: `SUSCRIPCION.estado = 'FINALIZADA'` con `fecha_fin`, y `CLIENTE.estado = 'INACTIVO'`.
+4. **Operaciones prohibidas después:**
+   - No se generan facturas recurrentes: el proceso del día 1 solo factura suscripciones con `estado = 'ACTIVA'`.
+   - No se pueden crear facturas ni suscripciones nuevas para un cliente `INACTIVO` hasta reactivarlo (`Cliente.reactivar()`).
+5. **Operaciones que siguen permitidas:** recordatorios, conciliación de pagos e incidencias de las facturas pendientes, hasta que se paguen o se declaren incobrables.
+
+### Factura rectificativa (RB-10, CU-12)
+
+La rectificativa es un **documento nuevo** que sustituye a la original. En una sola transacción, al aprobarse:
+
+1. Se inserta la rectificativa en `FACTURA` (`tipo = 'RECTIFICATIVA'`), con `id_factura_rectificada` apuntando a la original y el número siguiente de su serie.
+2. La original pasa a `estado = 'RECTIFICADA'`. El resto de sus columnas no cambia, y deja de reclamarse.
+3. Los cobros que ya tenía la original se trasladan a la rectificativa (`ServicioFacturacion.trasladarCobros`). Las filas antiguas de `CONCILIACION` se marcan como `deshecha` y se crean otras nuevas contra la rectificativa, así que no se pierde el historial.
+4. **Saldo del cliente:** solo cuentan las facturas no rectificadas. Lo que debe es el total de la rectificativa menos lo ya cobrado.
+
+### Conciliación de pagos (RB-12, CU-13)
+
+1. **Control de duplicados antes de tocar ninguna factura:** se comprueba `PAGO.referencia_externa`, que además es `UNIQUE`.
+2. Cada pago se procesa en su propia transacción: `PAGO`, `CONCILIACION` y el cambio de estado de la `FACTURA` se guardan juntos o no se guarda nada.
+3. Una factura solo pasa a `PAGADA` si la suma de `CONCILIACION.importe_aplicado` (no deshechas) cubre su total. Si no, queda en `DIFERENCIA_IMPORTE`.
+4. **Si la pasarela no responde:** se registra el fallo en `EJECUCION_PROCESO` y no se cambia ninguna factura ni ningún saldo. La siguiente ejecución pide los pagos desde la última ejecución correcta, y los que ya estaban se descartan en el paso 1.
+
 ## Trazabilidad
 
 | Requisitos/casos | Tablas/columnas | Observación |
