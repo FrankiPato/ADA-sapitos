@@ -118,7 +118,6 @@ La notación de los diagramas no permite reflejar todas las restricciones, por l
 | `USUARIO.email` y `CLIENTE.id_fiscal` con valores únicos | FR-11 |
 | `UNIQUE (FACTURA.id_serie, FACTURA.numero)`: el número no se repite dentro de una misma serie | RB-11 |
 | `UNIQUE (FACTURA.id_suscripcion, FACTURA.periodo_desde)` solo para `tipo = 'RECURRENTE'` (índice único parcial): como máximo una factura recurrente por suscripción y mes | NFR-11 |
-| `EJECUCION_PROCESO.estado` ∈ {EN_CURSO, CORRECTA, CON_ERRORES, FALLIDA} | NFR-11, NFR-12 |
 | `PAGO.referencia_externa` única: un pago de Stripe no puede registrarse dos veces | FR-44 |
 | `UNIQUE (ENVIO.id_factura, id_contacto, canal, tipo, fecha_prevista)`: el mismo mensaje no se envía dos veces | RB-23 |
 | `UNIQUE (EJECUCION_PROCESO.proceso, periodo)`: un proceso automático no se ejecuta dos veces para el mismo periodo | NFR-11 |
