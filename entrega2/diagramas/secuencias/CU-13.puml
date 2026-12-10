@@ -1,11 +1,14 @@
 @startuml
-title CU-13 Conciliar pagos · pago correcto, importe distinto y pago sin referencia
+title CU-13 Conciliar pagos · pasarela no disponible, pago repetido, pago correcto, importe distinto y pago sin referencia
 autonumber
 actor "Planificador del sistema" as PL
 control "Planificador" as P
 control "ServicioCobros" as SC
+entity "EjecucionProceso" as EP
+participant "Adaptador de pagos" as AP
 participant "Stripe (simulado)" as ST
 database "BaseDatos" as BD
+entity "Pago" as PA
 entity "Factura" as F
 control "ServicioEnvios" as EN
 
@@ -13,18 +16,29 @@ PL -> P : ejecutarTareasDelDia(fecha)
 activate P
 P -> SC : consultarPagos(fecha)
 activate SC
-SC -> ST : obtenerPagos(desde)
+create EP
+SC -> EP : new(CONCILIACION, fecha)
+SC -> AP : obtenerPagos(desdeUltimaEjecucionCorrecta)
+activate AP
+AP -> ST : consultar pagos
 alt Stripe no responde
-  ST --> SC : error
-  note over SC : Se registra el error y no se cambia\nninguna factura. Se reintenta mañana
+  ST --> AP : error / sin respuesta
+  AP --> SC : error
+  SC -> EP : registrarFallo("pasarela no disponible")
+  note over SC, F : No se cambia ninguna factura ni ningún saldo.\nLa siguiente ejecución vuelve a pedir los pagos\ndesde la última ejecución correcta
 else Stripe responde
-  ST --> SC : pagos
+  ST --> AP : pagos
+  AP --> SC : pagos
+  deactivate AP
   loop para cada pago
     SC -> BD : existePago(referenciaExterna)
     BD --> SC : resultado
+    note right of SC : Control de duplicados:\nantes de tocar ninguna factura
     alt el pago ya estaba registrado
-      note over SC : Se ignora para no contarlo dos veces
+      note over SC : Se ignora: no se cuenta dos veces\n(referencia_externa es UNIQUE)
     else pago nuevo
+      create PA
+      SC -> PA : new(referenciaExterna, importe)
       SC -> BD : buscarFactura(referenciaCliente)
       BD --> SC : factura
       alt misma referencia y mismo importe
@@ -36,7 +50,7 @@ else Stripe responde
         SC -> F : registrarDiferencia(importe)
         SC ->> EN : notificarResponsable(cliente, "revisar diferencia")
       else sin referencia clara
-        SC -> SC : dejar pago pendiente de asociar
+        SC -> PA : marcarPendienteAsociar()
         SC ->> EN : notificarResponsable(cliente, "asociar pago a mano")
       end
       SC -> BD : guardar(pago)
@@ -49,8 +63,9 @@ deactivate P
 
 note right of F
   Con importe distinto la factura
-  no se marca como pagada.
-  Los pagos pendientes se
+  no se marca como pagada: queda
+  pendiente lo que falta.
+  Los pagos sin referencia se
   asocian a mano en CU-14
 end note
 @enduml
