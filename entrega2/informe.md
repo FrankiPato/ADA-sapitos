@@ -2,8 +2,8 @@
 
 **Asignatura:** Análisis y Diseño de Aplicaciones · Grupo A · 2026–27  
 **Equipo:** [Sapitos]  
-**Integrantes:** [Francisco Jiménez Tirado][ Emilio José Aragón Ortegosa] [Marco Gallego Zafra][Ismael García Zamudio][Miguel Vargas Peña][Francisco Sánchez Gámez][Iván González Doña]
-**Fecha:** [27/11/2026]  
+**Integrantes:** [Francisco Jiménez Tirado][Emilio José Aragón Ortegosa][Marco Gallego Zafra][Ismael García Zamudio][Miguel Vargas Peña][Francisco Sánchez Gámez][Iván González Doña]
+**Fecha:** [27/11/2026] 
 **Repositorio:** [https://github.com/FrankiPato/ADA-sapitos.git]
 
 ## 1. Introducción y alcance
@@ -59,14 +59,15 @@ Los cambios salen de dos revisiones: el **informe de evaluación del profesor** 
 
 Estas decisiones se mantienen como provisionales. No cambian el diseño, pero conviene confirmarlas:
 
-| Elemento | Hipótesis actual | Pendiente |
+| Elemento | Hipótesis usada en el diseño | Pendiente |
 |---|---|---|
-| Q-01 | Un cliente con deuda puede darse de baja, pero se le sigue reclamando lo pendiente | Confirmar con el cliente (ya lo confirmó de forma implícita en su informe) |
+| Q-01 | Un cliente con deuda puede darse de baja. Se dejan de generar sus facturas recurrentes y se sigue reclamando lo pendiente, ya sea de facturas recurrentes o puntuales | Confirmar con el cliente (ya lo confirmó de forma implícita en su informe) |
 | Q-17 | El plazo de pago de 5 días se cuenta en días naturales | Confirmar con el cliente |
 | Q-10 | Los rangos de tarifa son configurables | Pedir la tabla de tarifas actual |
-| Q-11, Q-13 | Tiempo de conservación de datos y datos fiscales obligatorios de clientes extranjeros | Confirmar con la gestoría |
+| Q-11, Q-13 | Plazo de conservación de datos (un registro de `PARAMETRO`) y datos fiscales obligatorios de clientes de otros países (razón social, identificador fiscal y dirección) | Confirmar con la gestoría |
 | Q-12 | Campos del PDF de la factura | Recibir la factura de ejemplo |
-| Q-14 | Umbrales de aprobación: 2.000 € y 10.000 € | Confirmar los importes |
+| Q-14 | Umbrales de aprobación: 2.000 € y 10.000 € (salvo confirmación distinta expresa) | Confirmar los importes |
+| Q-04 | Si se rectifica una factura ya pagada o no se ha ingresado el importe total de dicha factura, se genera una nueva factura `RECTIFICADA` y el saldo a favor queda como importe pendiente positivo o negativo | Preguntar al cliente |
 ## 3. Modelo físico de datos (Entidad–Relación)
 
 ## Alcance
@@ -116,7 +117,8 @@ La notación de los diagramas no permite reflejar todas las restricciones, por l
 |---|---|
 | `USUARIO.email` y `CLIENTE.id_fiscal` con valores únicos | FR-11 |
 | `UNIQUE (FACTURA.id_serie, FACTURA.numero)`: el número no se repite dentro de una misma serie | RB-11 |
-| `UNIQUE (FACTURA.id_suscripcion, FACTURA.periodo_desde)`: como máximo una factura recurrente por suscripción y mes | NFR-11 |
+| `UNIQUE (FACTURA.id_suscripcion, FACTURA.periodo_desde)` solo para `tipo = 'RECURRENTE'` (índice único parcial): como máximo una factura recurrente por suscripción y mes | NFR-11 |
+| `EJECUCION_PROCESO.estado` ∈ {EN_CURSO, CORRECTA, CON_ERRORES, FALLIDA} | NFR-11, NFR-12 |
 | `PAGO.referencia_externa` única: un pago de Stripe no puede registrarse dos veces | FR-44 |
 | `UNIQUE (ENVIO.id_factura, id_contacto, canal, tipo, fecha_prevista)`: el mismo mensaje no se envía dos veces | RB-23 |
 | `UNIQUE (EJECUCION_PROCESO.proceso, periodo)`: un proceso automático no se ejecuta dos veces para el mismo periodo | NFR-11 |
@@ -151,6 +153,8 @@ La notación de los diagramas no permite reflejar todas las restricciones, por l
 - **Plazo de conservación de los datos** (Q-11): debe confirmarlo la gestoría. Se almacenará como un registro de `PARAMETRO`.
 - **Datos fiscales exigidos a clientes de otros países** (Q-13): por ahora solo son obligatorias las columnas de razón social, identificador fiscal y dirección. Si la gestoría solicita más información, se añadirán nuevas columnas a `CLIENTE`.
 - **Tabla de rangos de tarifa** (Q-10): las filas de `RANGO_TARIFA` se cargarán cuando Turbine facilite su tabla vigente.
+- **Rectificativa de una factura ya pagada** (Q-04): hipótesis nueva, sin validar. La original pasa a `RECTIFICADA` y el saldo a favor del cliente se ve como importe pendiente negativo. La devolución del dinero se gestionaría fuera del sistema.
+- **Baja con deuda** (Q-01): se permite la baja y se sigue reclamando lo pendiente. Qué cambiaría en este modelo con otra respuesta está en `cambios_entrega1.md`.
 - **Alternativa descartada:** una tabla independiente para cada tipo de factura. Se rechazó porque casi todas las columnas eran comunes y habría complicado tanto las consultas como los informes.
 
 ## 4. Diagrama UML de clases
