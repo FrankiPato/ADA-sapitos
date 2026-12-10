@@ -8,7 +8,7 @@ Hemos hecho cuatro diagramas (`diagramas/secuencias/`). Los hemos elegido porque
 |---|---|---|
 | `CU-06.puml` | CU-06 Gestionar suscripción | Alta a mitad de mes con prorrateo, una de las reglas más importantes del sistema (RB-05) |
 | `CU-12.puml` | CU-12 Crear factura rectificativa | El cliente nos pidió expresamente ver cómo se genera una rectificativa y cómo queda vinculada a la original |
-| `CU-13.puml` | CU-13 Conciliar pagos | Proceso automático con tres casos distintos: pago correcto, importe distinto y pago sin referencia (RB-12) |
+| `CU-13.puml` | CU-13 Conciliar pagos | Proceso automático con cinco casos distintos: pasarela no disponible, pago ya procesado, pago correcto, importe distinto y pago sin referencia (RB-12) |
 | `CU-17.puml` | CU-17 Gestionar baja de cliente | Baja de un cliente con facturas pendientes, que era la principal contradicción de la entrevista (Q-01, RB-14) |
 
 En todos usamos la misma notación que en clase: `actor` para los actores, `boundary` para las pantallas, `control` para los servicios, `entity` para los objetos del dominio y `database` para la base de datos. Los mensajes van numerados y los retornos con línea discontinua. Los mensajes con flecha abierta son asíncronos (por ejemplo, enviar una factura o avisar al responsable).
@@ -26,19 +26,19 @@ En todos usamos la misma notación que en clase: `actor` para los actores, `boun
 
 1. El usuario pide rectificar una factura emitida e indica el motivo.
 2. `ServicioFacturacion` crea la rectificativa y pide la aprobación, porque las rectificativas siempre la necesitan (RB-13). También se notifica al usuario del estado de la aprobación para confirmar su existencia.
-3. Cuando el administrador la aprueba, se emite con un número de la serie, la original pasa a estado RECTIFICADA y la rectificativa se envía al cliente.
+3. Cuando el administrador la aprueba, se emite con un número de la serie, la original pasa a estado RECTIFICADA y deja de reclamarse, lo que ya se había cobrado de la original se aplica a la rectificativa (`trasladarCobros`) y la rectificativa se envía al cliente. El cliente debe solo la diferencia.
 4. Si se rechaza, la rectificativa no se emite y la original no cambia (FE-1).
 5. La factura original nunca se modifica (RB-10) y en ambos casos se confirma al administrador la resolución.
 
 ## Descripción de CU-13 (conciliar pagos)
 
-1. El planificador lanza cada día la consulta de pagos a Stripe (simulado).
-2. Si Stripe no responde, se registra el error y no se cambia ninguna factura (FE-2).
-3. Para cada pago, se comprueba primero que no esté ya registrado, para no contarlo dos veces (FE-1).
+1. El planificador lanza cada día la consulta de pagos. `ServicioCobros` no habla con Stripe directamente: lo hace a través del **Adaptador de pagos**, que es la frontera con el servicio simulado (igual que en la arquitectura). Cada ejecución queda registrada en `EjecucionProceso`.
+2. **Pasarela no disponible (FE-2):** si Stripe no responde, se registra el fallo con `EjecucionProceso.registrarFallo()` y no se cambia ninguna factura ni ningún saldo. La siguiente ejecución vuelve a pedir los pagos desde la última ejecución correcta.
+3. **Pago ya procesado (FE-1):** para cada pago, lo primero es comprobar si su referencia ya está registrada (`existePago`), antes de buscar su factura. Si ya estaba, se ignora, así que repetir la consulta nunca cuenta un pago dos veces.
 4. Después se busca la factura por su referencia, y hay tres casos:
    - **Misma referencia e importe:** se asocia y la factura se marca como pagada.
    - **Importe distinto:** se asocia, pero la factura no se marca como pagada y queda la diferencia pendiente de revisar (FA-3, RB-12).
-   - **Sin referencia clara:** el pago queda pendiente de asociar a mano en CU-14 (FA-2).
+   - **Sin referencia clara:** el pago se guarda con `Pago.marcarPendienteAsociar()` y se asocia a mano en CU-14 (FA-2). No cambia ninguna factura.
 5. En los tres casos se avisa al responsable del cliente.
 
 ## Descripción de CU-17 (baja con facturas pendientes)
@@ -55,12 +55,12 @@ En todos usamos la misma notación que en clase: `actor` para los actores, `boun
 |---|---|---|
 | `CU-06.puml` | CU-06 (FR-16 a FR-20, FR-81; RB-05, RB-13) | PantallaSuscripcion, ServicioClientes, Cliente, Suscripcion, ServicioAprobaciones, ServicioFacturacion, BaseDatos |
 | `CU-12.puml` | CU-12 y CU-22 (FR-33, FR-59; RB-10, RB-11, RB-13) | PantallaFacturas, ServicioFacturacion, ServicioAprobaciones, Factura, FacturaRectificativa, Serie, ServicioEnvios, BaseDatos |
-| `CU-13.puml` | CU-13 (FR-42 a FR-46, FR-62; RB-12) | Planificador, ServicioCobros, Stripe (simulado), Factura, ServicioEnvios, BaseDatos |
+| `CU-13.puml` | CU-13 (FR-42 a FR-46, FR-62; RB-12) | Planificador, ServicioCobros, EjecucionProceso, Adaptador de pagos, Stripe (simulado), Pago, Factura, ServicioEnvios, BaseDatos |
 | `CU-17.puml` | CU-17 (FR-53 a FR-55; RB-14, RB-19) | PantallaCliente, ServicioClientes, UsuarioOperativo, Cliente, Baja, Suscripcion, Planificador, BaseDatos |
 
 ## Consistencia
 
 - **Con el diagrama de clases:** los servicios (`control`) y los objetos del dominio (`entity`) son clases del diagrama de clases, y los mensajes son sus operaciones (por ejemplo, `prepararAlta`, `calcularProrrateo`, `crearRectificativa`, `marcarRectificada`, `registrarDiferencia` o `hacerEfectiva`).
-- **Diferencias de nivel de abstracción:** las pantallas (`PantallaSuscripcion`, `PantallaFacturas`, `PantallaCliente`) y `BaseDatos` no aparecen en el diagrama de clases. Las pantallas forman parte de la capa de presentación y `BaseDatos` representa la capa de persistencia, y las dos aparecen en el diagrama de arquitectura. Algunos mensajes a `BaseDatos` (`guardar`, `obtenerBajas`…) representan consultas, no operaciones de una clase.
+- **Diferencias de nivel de abstracción:** las pantallas (`PantallaSuscripcion`, `PantallaFacturas`, `PantallaCliente`) y `BaseDatos` no aparecen en el diagrama de clases. Las pantallas forman parte de la capa de presentación y `BaseDatos` representa la capa de persistencia, y las dos aparecen en el diagrama de arquitectura. Algunos mensajes a `BaseDatos` (`guardar`, `obtenerBajas`…) representan consultas, no operaciones de una clase.  El `Adaptador de pagos` tampoco es una clase: es el componente de la capa de integración que comunica con Stripe.
 - **Con los casos de uso:** el actor "Planificador del sistema" es el mismo que en los casos de uso; dentro del sistema lo recibe la clase `Planificador`. Stripe aparece como sistema externo, igual que en los casos de uso y en la arquitectura.
 - **Con el modelo de datos:** lo que se guarda en `BaseDatos` corresponde a las tablas SUSCRIPCION, FACTURA, PAGO, CONCILIACION, CLIENTE y BAJA.
