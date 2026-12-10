@@ -152,6 +152,15 @@ Solicitud ||--o{ Revision : aprueba
 Solicitud ||--o{ Excepcion : aprueba
 Usuario ||--o{ Solicitud : solicita
 Usuario |o--o{ Solicitud : resuelve
+note right of Cliente
+  estado IN (PENDIENTE_ACTIVACION, ACTIVO,
+  PAUSADO, BAJA_SOLICITADA, INACTIVO)
+end note
+
+note right of Suscripcion
+  estado IN (PENDIENTE, ACTIVA,
+  PAUSADA, FINALIZADA)
+end note
 @enduml
 
 
@@ -328,6 +337,20 @@ Incidencia ||--o{ Comentario : tiene
 note bottom of Envio
   UNIQUE (id_factura, id_contacto,
   canal, tipo, fecha_prevista)
+end note
+
+note right of Factura
+  estado IN (BORRADOR, PENDIENTE_APROBACION,
+  EMITIDA, ENVIADA, ENVIO_FALLIDO, VENCIDA,
+  PAGADA, EN_DISPUTA, DIFERENCIA_IMPORTE,
+  RECTIFICADA, ANULADA, INCOBRABLE)
+  UNIQUE (id_serie, numero)
+  UNIQUE (id_suscripcion, periodo_desde)
+end note
+
+note right of Pago
+  estado IN (ASOCIADO, PENDIENTE_ASOCIAR,
+  CON_DIFERENCIA)
 end note
 @enduml
 
