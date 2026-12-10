@@ -33,7 +33,7 @@ else datos completos
     SA --> SC : solicitud
   end
   alt fecha de inicio futura
-    SC -> SC : dejar cliente pendiente de activación
+     SC -> C : marcarPendienteActivacion(fechaInicio)
   else empieza hoy
     SC -> S : activar()
     SC -> SF : generarFacturaProporcional(suscripcion)
