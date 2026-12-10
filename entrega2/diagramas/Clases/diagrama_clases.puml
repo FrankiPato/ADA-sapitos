@@ -166,11 +166,12 @@ class Cliente {
   + tieneDatosFiscalesCompletos() : boolean
   + tieneContactoFacturacionActivo() : boolean
   + tieneFacturasPendientes() : boolean
-  + calcularSaldo() : double
+  + calcularSaldo() : Decimal
   + plazoPago() : int
   + solicitarBaja(fechaEfectiva : Date, origen : OrigenBaja) : Baja
+  + marcarPendienteActivacion(fechaInicio : Date) : void
   + reactivar() : void
-}
+} 
 
 class AsignacionCliente {
   - tipo : TipoAsignacion
@@ -198,13 +199,13 @@ class ClienteContacto {
 
 class Suscripcion {
   - idSuscripcion : int
-  - tarifaMensual : double
+  - tarifaMensual : Decimal
   - fechaInicio : Date
   - fechaFin : Date [0..1]
   - estado : EstadoSuscripcion
-  + calcularProrrateo() : double
+  + calcularProrrateo() : Decimal
   + activar() : void
-  + tarifaVigente(fecha : Date) : double
+  + tarifaVigente(fecha : Date) : Decimal
   + debeFacturarse(fecha : Date) : boolean
   + pausar(motivo : String, inicio : Date, finPrevisto : Date) : Pausa
   + finalizar(fecha : Date) : void
@@ -227,16 +228,16 @@ class Baja {
 }
 
 class RangoTarifa {
-  - facturacionMin : double
-  - facturacionMax : double [0..1]
-  - precioMensual : double
+  - facturacionMin : Decimal
+  - facturacionMax : Decimal [0..1]
+  - precioMensual : Decimal
   - fechaDesde : Date
   - fechaHasta : Date [0..1]
-  + contiene(facturacionAnual : double) : boolean
+  + contiene(facturacionAnual : Decimal) : boolean
 }
 
 class RevisionTarifa {
-  - facturacionAnual : double
+  - facturacionAnual : Decimal
   - fuenteDato : String
   - fechaDato : Date
   - fechaEfecto : Date
@@ -246,7 +247,7 @@ class RevisionTarifa {
 
 class ExcepcionComercial {
   - tipo : TipoExcepcion
-  - valor : double
+  - valor : Decimal
   - fechaDesde : Date
   - fechaHasta : Date [0..1]
   + aplicaEn(fecha : Date) : boolean
@@ -329,9 +330,9 @@ abstract class Factura {
   - fechaEmision : Date [0..1]
   - fechaVencimiento : Date [0..1]
   - datosFiscalesEmitidos : String
-  - baseImponible : double
-  - totalImpuestos : double
-  - total : double
+  - baseImponible : Decimal
+  - totalImpuestos : Decimal
+  - total : Decimal
   - moneda : String
   - rutaPdf : String
   - recordatoriosPausados : boolean
@@ -340,9 +341,9 @@ abstract class Factura {
   + necesitaAprobacion() : boolean
   + emitir(serie : Serie) : void
   + marcarPagada() : void
-  + registrarDiferencia(importePagado : double) : void
+  + registrarDiferencia(importePagado : Decimal) : void
   + marcarRectificada(rectificativa : FacturaRectificativa) : void
-  + importePendiente() : double
+  + importePendiente() : Decimal
   + estaVencida(fecha : Date) : boolean
   + pausarRecordatorios(motivo : String) : void
 }
@@ -363,11 +364,11 @@ class FacturaRectificativa {
 
 class LineaFactura {
   - descripcion : String
-  - cantidad : double
-  - precioUnitario : double
-  - descuento : double
-  - importe : double
-  + calcularImporte() : double
+  - cantidad : Decimal
+  - precioUnitario : Decimal
+  - descuento : Decimal
+  - importe : Decimal
+  + calcularImporte() : Decimal
 }
 
 class Serie {
@@ -379,12 +380,12 @@ class Serie {
 
 class Concepto {
   - nombre : String
-  - precioOrientativo : double
+  - precioOrientativo : Decimal
 }
 
 class Impuesto {
   - nombre : String
-  - porcentaje : double
+  - porcentaje : Decimal
   - pais : String
 }
 
@@ -393,15 +394,16 @@ class Pago {
   - origen : String
   - referenciaExterna : String
   - referenciaCliente : String
-  - importe : double
+  - importe : Decimal
   - moneda : String
   - fechaPago : DateTime
   - estado : EstadoPago
-  + importeSinAplicar() : double
+  + importeSinAplicar() : Decimal
+  + marcarPendienteAsociar() : void
 }
 
 class Conciliacion {
-  - importeAplicado : double
+  - importeAplicado : Decimal
   - tipo : TipoConciliacion
   - motivo : String
   - fecha : DateTime
@@ -459,7 +461,7 @@ Factura <|-- FacturaRectificativa
 Cliente "1" -- "0..*" Factura : facturas
 Suscripcion "1" -- "0..*" FacturaRecurrente : suscripcion
 Suscripcion "1" -- "0..1" FacturaProporcional : suscripcion
-FacturaRectificativa "0..*" --> "1" Factura : facturaRectificada
+FacturaRectificativa "0..*" --> "1" Factura : rectifica
 Factura "1" *-- "1..*" LineaFactura : lineas
 Factura "0..*" --> "0..1" Serie : serie
 LineaFactura "0..*" --> "0..1" Concepto : concepto
@@ -518,7 +520,7 @@ class ServicioClientes {
   + crearCliente(razonSocial : String, idFiscal : String, pais : String) : Cliente
   + importarCSV(fichero : String) : ImportacionCSV
   + buscar(texto : String) : List<Cliente>
-  + prepararAlta(cliente : Cliente, fechaInicio : Date, tarifa : double) : Suscripcion
+  + prepararAlta(cliente : Cliente, fechaInicio : Date, tarifa : Decimal) : Suscripcion
   + confirmarAlta(suscripcion : Suscripcion) : void
   + pausarSuscripcion(suscripcion : Suscripcion, motivo : String, fechaFin : Date) : Pausa
   + comprobarBaja(cliente : Cliente) : List<Factura>
@@ -532,6 +534,7 @@ class ServicioFacturacion {
   + crearFacturaPuntual(cliente : Cliente) : FacturaPuntual
   + emitirFactura(factura : Factura) : void
   + crearRectificativa(original : Factura, motivo : String) : FacturaRectificativa
+  + trasladarCobros(original : Factura, rectificativa : FacturaRectificativa) : void
   + declararIncobrable(factura : Factura, motivo : String) : void
   + generarPDF(factura : Factura) : String
 }
@@ -545,7 +548,7 @@ class ServicioCobros {
 }
 
 class ServicioAprobaciones {
-  + solicitar(tipo : TipoSolicitud, solicitante : UsuarioOperativo, importe : double) : SolicitudAprobacion
+  + solicitar(tipo : TipoSolicitud, solicitante : UsuarioOperativo, importe : Decimal) : SolicitudAprobacion
   + resolver(solicitud : SolicitudAprobacion, aprobador : Administrador, aprobada : boolean) : void
 }
 
@@ -557,7 +560,7 @@ class ServicioEnvios {
 
 class SolicitudAprobacion {
   - tipo : TipoSolicitud
-  - importe : double
+  - importe : Decimal
   - estado : EstadoSolicitud
   - comentario : String
   - fechaSolicitud : DateTime
