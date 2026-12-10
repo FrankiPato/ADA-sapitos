@@ -43,6 +43,7 @@ alt aprobada
   R -> SE : siguienteNumero()
   SE --> R : numero
   SF -> F : marcarRectificada(rectificativa)
+  SF -> SF : trasladarCobros(original, rectificativa)
   SF -> SF : generarPDF(rectificativa)
   SF -> BD : guardar(rectificativa, original)
   SF ->> EN : enviarFactura(rectificativa)
@@ -57,6 +58,9 @@ deactivate UI
 
 note right of F
   La factura original nunca se modifica:
-  solo pasa a estado RECTIFICADA
+  solo pasa a estado RECTIFICADA y deja
+  de reclamarse. Lo ya cobrado se aplica
+  a la rectificativa, que es la que queda
+  pendiente por la diferencia
 end note
 @enduml
