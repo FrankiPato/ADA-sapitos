@@ -133,7 +133,8 @@ La notación de los diagramas no permite reflejar todas las restricciones, por l
 
 ### Invariantes entre varias tablas
  
-Las restricciones anteriores afectan a una sola tabla. Estas otras relacionan varias (suscripción, factura, pago, cliente) y no se pueden dibujar en el diagrama. Para cada una indicamos si la mantiene la **base de datos** (restricción o índice único) o la **aplicación**. En los dos casos se hace dentro de la misma transacción que la operación que cambia los datos: o se hace todo o no cambia nada.
+Las restricciones anteriores afectan a una sola tabla. Estas otras relacionan varias (suscripción, factura, pago, cliente) y no se pueden dibujar en el diagrama.
+
 | Id | Invariante | Tablas | Reglas |
 |---|---|---|---|
 | IN-01 | La suma de `CONCILIACION.importe_aplicado` (sin contar las deshechas) de un pago no supera `PAGO.importe` | PAGO, CONCILIACION | RB-12, NFR-11 |
