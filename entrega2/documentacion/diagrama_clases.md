@@ -25,10 +25,13 @@ Cuando una clase aparece en una vista sin atributos es porque está detallada en
 - **`Pago` y `Factura` se relacionan muchos a muchos** a través de `Conciliacion`: un pago puede cubrir varias facturas y una factura puede pagarse en varios pagos. Solo se marca pagada cuando el total está cubierto (RB-12).
 - **Seis clases de control** agrupan las reglas de negocio por área: `ServicioClientes` (clientes, suscripciones, pausas y bajas), `ServicioFacturacion`, `ServicioCobros` (pagos, recordatorios e incidencias), `ServicioAprobaciones`, `ServicioEnvios` y `Planificador`. Hemos preferido pocas clases con responsabilidades claras antes que una por cada caso de uso.
 - **`Planificador`** es la parte interna del sistema que ejecuta lo que en los casos de uso es el actor "Planificador del sistema": cada día lanza las tareas de facturación, cobros, bajas y pausas. Se relaciona con esos servicios mediante agregación (A-18).
-- **Los sistemas externos no son clases.** Stripe y la mensajería se usan desde `ServicioCobros` y `ServicioEnvios`, y se representan en el diagrama de arquitectura (A-08, NFR-24).
+- **Los sistemas externos no son clases.** `ServicioCobros` y `ServicioEnvios` usan Stripe y la mensajería a través del Adaptador de pagos y del Adaptador de mensajería, que se representan en el diagrama de arquitectura (A-08, NFR-24).
 - **`EjecucionProceso` con proceso y periodo únicos**, para que si el proceso del día 1 se lanza dos veces no se dupliquen facturas (NFR-11).
 - **`Envio` con factura, tipo y fecha prevista únicos**, para no enviar dos veces el mismo mensaje aunque el Servicio de mensajería tarde en responder (RB-23).
 - **Aplazamientos negociados.** Se representan como una `Incidencia` de tipo `APLAZAMIENTO` con `fechaReanudacion`, que pausa los recordatorios de las facturas afectadas hasta esa fecha (FR-83, RB-22).
+- **Importes con `Decimal`.** Todos los importes, precios y porcentajes son `Decimal`, igual que las columnas `DECIMAL` del modelo de datos, porque con decimales en coma flotante se pierden céntimos (RB-16).
+- **Factura rectificativa.** Es un documento nuevo que sustituye a la original y se relaciona con ella mediante `rectifica`. `ServicioFacturacion.crearRectificativa()` la crea; al aprobarse, `Factura.marcarRectificada()` deja la original en RECTIFICADA (deja de reclamarse) y `ServicioFacturacion.trasladarCobros()` aplica a la rectificativa lo ya cobrado. El cliente debe solo la diferencia.
+- **Cada paso de las secuencias tiene su operación.** Por ejemplo, `Cliente.marcarPendienteActivacion()` (CU-06) y `Pago.marcarPendienteAsociar()` (CU-13).
 - **Las operaciones** representan las responsabilidades de cada clase, no las firmas finales de la implementación.
 
 ### Enumeraciones
@@ -65,6 +68,17 @@ Para no cargar el diagrama, las enumeraciones se indican como tipo de los atribu
 | FR-23, FR-39, FR-42, A-18 · CU-09, CU-11, CU-13 | `Planificador`, `EjecucionProceso` | Procesos que se inician por fecha u hora |
 
 ## Consistencia con otros modelos
+
+**Mismo vocabulario en todos los modelos.** Los estados y las operaciones se llaman igual en las clases, en las tablas y en las secuencias:
+
+| Clases | Modelo de datos | Secuencias |
+|---|---|---|
+| `EstadoFactura` (EMITIDA, PAGADA, DIFERENCIA_IMPORTE, RECTIFICADA…) | `FACTURA.estado`, con los mismos valores en la nota del diagrama | `marcarPagada()`, `registrarDiferencia()`, `marcarRectificada()` en CU-12 y CU-13 |
+| `EstadoPago` (ASOCIADO, PENDIENTE_ASOCIAR, CON_DIFERENCIA) | `PAGO.estado` | `asociarPago()`, `marcarPendienteAsociar()` en CU-13 |
+| `EstadoCliente` (PENDIENTE_ACTIVACION … INACTIVO) | `CLIENTE.estado` | `marcarPendienteActivacion()` en CU-06, `solicitarBaja()` en CU-17 |
+| `EstadoSuscripcion` (PENDIENTE, ACTIVA, PAUSADA, FINALIZADA) | `SUSCRIPCION.estado` | `activar()` en CU-06, `finalizar()` en CU-17 |
+| Relación `rectifica` | `FACTURA.id_factura_rectificada` (relación `rectifica`) | `crearRectificativa()`, `trasladarCobros()` en CU-12 |
+| Importes `Decimal` | `DECIMAL(12,2)` | — |
 
 - **Modelo de datos.** Las clases del dominio (vistas 1 y 2) corresponden a tablas del ER con el mismo nombre. No todas las clases son tablas: las seis clases de control no guardan datos. La herencia de `Factura` se guarda en una sola tabla `FACTURA` con una columna `tipo`, y la de los roles en la tabla `USUARIO` con una columna `rol`. Las clases asociación pasan a ser tablas intermedias.
 - **Secuencias.** Los objetos de los diagramas de secuencia son instancias de estas clases, y los mensajes son sus operaciones.
