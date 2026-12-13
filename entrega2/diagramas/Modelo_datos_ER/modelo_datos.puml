@@ -106,6 +106,7 @@ entity "SOLICITUD_APROBACION" as Solicitud {
   --
   * id_solicitante : INTEGER <<FK>>
   id_aprobador : INTEGER <<FK>>
+  id_factura : INTEGER <<FK>>
   * tipo : VARCHAR(20)
   importe : DECIMAL(10,2)
   * estado : VARCHAR(10)
@@ -180,6 +181,12 @@ entity "SUSCRIPCION" as Suscripcion {
 
 entity "CONTACTO" as Contacto {
   * id_contacto : INTEGER <<PK>>
+}
+
+entity "SOLICITUD_APROBACION" as Solicitud {
+  * id_solicitud : INTEGER <<PK>>
+  --
+  id_factura : INTEGER <<FK>>
 }
 
 entity "FACTURA" as Factura {
@@ -321,6 +328,7 @@ Cliente ||--o{ Factura : recibe
 Suscripcion |o--o{ Factura : genera
 Serie |o--o{ Factura : numera
 Factura |o--o{ Factura : rectifica
+Factura |o--o{ Solicitud : necesita aprobación
 Factura ||--|{ Linea : contiene
 Concepto |o--o{ Linea
 Impuesto ||--o{ Linea
