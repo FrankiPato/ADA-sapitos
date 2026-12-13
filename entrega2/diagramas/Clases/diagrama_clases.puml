@@ -102,6 +102,7 @@ Incidencia "1" *-- "0..*" Comentario
 
 UsuarioOperativo "1" -- "0..*" SolicitudAprobacion : solicita
 Administrador "0..1" -- "0..*" SolicitudAprobacion : resuelve
+SolicitudAprobacion "0..*" --> "0..1" Factura : afecta a
 UsuarioOperativo "1" -- "0..*" Notificacion : recibe
 UsuarioOperativo "0..1" -- "0..*" RegistroAuditoria : realiza
 @enduml
@@ -525,14 +526,15 @@ class ServicioClientes {
   + pausarSuscripcion(suscripcion : Suscripcion, motivo : String, fechaFin : Date) : Pausa
   + comprobarBaja(cliente : Cliente) : List<Factura>
   + registrarBaja(cliente : Cliente, fechaEfectiva : Date) : Baja
-  + procesarBajasYPausas(fecha : Date) : void
+  + procesarBajaOPausa(suscripcion : Suscripcion, fecha : Date) : void
 }
 
 class ServicioFacturacion {
-  + generarFacturasMensuales(fecha : Date) : EjecucionProceso
+  + generarFacturaRecurrente(suscripcion : Suscripcion, periodo : String) : FacturaRecurrente
   + generarFacturaProporcional(suscripcion : Suscripcion) : FacturaProporcional
   + crearFacturaPuntual(cliente : Cliente) : FacturaPuntual
   + emitirFactura(factura : Factura) : void
+  + descartarBorrador(factura : Factura) : void
   + crearRectificativa(original : Factura, motivo : String) : FacturaRectificativa
   + trasladarCobros(original : Factura, rectificativa : FacturaRectificativa) : void
   + declararIncobrable(factura : Factura, motivo : String) : void
@@ -540,15 +542,14 @@ class ServicioFacturacion {
 }
 
 class ServicioCobros {
-  + consultarPagos(fecha : Date) : EjecucionProceso
+  + conciliarPago(pago : PagoExterno, ejecucion : EjecucionProceso) : void
   + asociarPago(pago : Pago, factura : Factura) : Conciliacion
-  + enviarRecordatoriosDelDia(fecha : Date) : void
   + abrirIncidencia(cliente : Cliente, factura : Factura, motivo : String) : Incidencia
   + registrarAplazamiento(cliente : Cliente, facturas : List<Factura>, fechaReanudacion : Date) : Incidencia
 }
 
 class ServicioAprobaciones {
-  + solicitar(tipo : TipoSolicitud, solicitante : UsuarioOperativo, importe : Decimal) : SolicitudAprobacion
+  + solicitar(tipo : TipoSolicitud, solicitante : UsuarioOperativo, importe : Decimal, operacion : OperacionAprobable) : SolicitudAprobacion
   + resolver(solicitud : SolicitudAprobacion, aprobador : Administrador, aprobada : boolean) : void
 }
 
@@ -575,6 +576,7 @@ class Notificacion {
   - resuelta : boolean
   - fecha : DateTime
   + marcarLeida() : void
+  + marcarResuelta() : void
 }
 
 class RegistroAuditoria {
@@ -591,6 +593,7 @@ class EjecucionProceso {
   - procesados : int
   - fallos : int
   - fechaInicio : DateTime
+  + registrarProcesado() : void
   + registrarFallo(motivo : String) : void
 }
 
@@ -613,11 +616,25 @@ package "Usuarios, clientes y suscripciones" {
   class RevisionTarifa
   class ExcepcionComercial
 }
+package "Facturación" {
+  class Factura
+}
+package "Patrones (detalle en la vista 4)" {
+  abstract class ProcesoAutomatico
+  interface OperacionAprobable
+  interface PasarelaPagos
+  interface CanalMensajeria
+}
 
-Planificador "1" o-- "1" ServicioFacturacion : lanza
-Planificador "1" o-- "1" ServicioCobros : lanza
-Planificador "1" o-- "1" ServicioClientes : lanza
-Planificador "1" -- "0..*" EjecucionProceso : registra
+Planificador "1" o-- "4" ProcesoAutomatico : lanza
+ProcesoAutomatico ..> ServicioFacturacion
+ProcesoAutomatico ..> ServicioCobros
+ProcesoAutomatico ..> ServicioClientes
+ProcesoAutomatico "1" -- "0..*" EjecucionProceso : registra
+ProcesoAutomatico ..> PasarelaPagos
+ServicioEnvios --> CanalMensajeria
+SolicitudAprobacion "1" *-- "1" OperacionAprobable : operacion
+SolicitudAprobacion "0..*" --> "0..1" Factura : afecta a
 
 ServicioFacturacion --> ServicioAprobaciones
 ServicioClientes --> ServicioAprobaciones
@@ -641,7 +658,8 @@ UsuarioOperativo "0..1" -- "0..*" RegistroAuditoria : realiza
 note top of Planificador
   Es la parte interna del sistema que hace
   de "Planificador del sistema" en los casos
-  de uso: lanza las tareas en su fecha
+  de uso: lanza cada día los procesos
+  automáticos (PD-04, Template Method)
 end note
 
 note bottom of SolicitudAprobacion
@@ -650,8 +668,132 @@ note bottom of SolicitudAprobacion
 end note
 
 note bottom of ServicioEnvios
-  Usa el Servicio de mensajería (email y WhatsApp
-  simulados); ServicioCobros consulta Stripe
-  simulado. Ver diagrama de arquitectura
+  Envía por email y WhatsApp a través de
+  CanalMensajeria (PD-02, Adapter). Los pagos
+  de Stripe llegan por PasarelaPagos (PD-01)
+end note
+@enduml
+
+
+' =====================================================================
+' Vista 4: patrones de diseño (Entrega 3)
+' =====================================================================
+@startuml CL_4_patrones
+title Diagrama de clases. Vista 4: patrones de diseño (Entrega 3)
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFCC
+  BorderColor #A80036
+  ArrowColor #A80036
+}
+skinparam packageStyle rectangle
+hide circle
+
+package "PD-04 Template Method: procesos automáticos" {
+  abstract class ProcesoAutomatico {
+    # tipo : TipoProceso
+    + ejecutar(fecha : Date) : EjecucionProceso {leaf}
+    # periodo(fecha : Date) : String
+    # {abstract} obtenerElementos(fecha : Date) : List<Object>
+    # {abstract} procesar(elemento : Object, ejecucion : EjecucionProceso) : void
+    # alTerminar(ejecucion : EjecucionProceso) : void
+  }
+  class ProcesoFacturacionMensual
+  class ProcesoRecordatorios
+  class ProcesoConciliacion
+  class ProcesoBajasYPausas
+}
+
+package "PD-01 Adapter: pagos" {
+  interface PasarelaPagos {
+    + obtenerPagos(desde : DateTime) : List<PagoExterno>
+  }
+  class AdaptadorStripe {
+    - reintentos : int
+    + obtenerPagos(desde : DateTime) : List<PagoExterno>
+    - convertir(intento : PaymentIntent) : PagoExterno
+  }
+  class PagoExterno {
+    - referenciaExterna : String
+    - referenciaCliente : String
+    - importe : Decimal
+    - moneda : String
+    - fechaPago : DateTime
+  }
+}
+
+package "PD-02 Adapter: mensajería" {
+  interface CanalMensajeria {
+    + enviar(destinatario : String, asunto : String, texto : String, pdf : String [0..1]) : ResultadoEnvio
+  }
+  class AdaptadorEmail
+  class AdaptadorWhatsApp
+}
+
+package "PD-03 Command: aprobaciones" {
+  interface OperacionAprobable {
+    + ejecutar() : void
+    + descartar() : void
+    + describir() : String
+  }
+  class EmitirFacturaPuntual
+  class EmitirRectificativa
+  class DeclararIncobrable
+  class AplicarCambioTarifa
+  class AplicarExcepcion
+}
+
+class Planificador
+class ServicioFacturacion
+class ServicioCobros
+class ServicioClientes
+class ServicioEnvios
+class ServicioAprobaciones
+class SolicitudAprobacion
+class EjecucionProceso
+class RevisionTarifa
+class ExcepcionComercial
+
+Planificador "1" o-- "4" ProcesoAutomatico : lanza
+ProcesoAutomatico <|-- ProcesoFacturacionMensual
+ProcesoAutomatico <|-- ProcesoRecordatorios
+ProcesoAutomatico <|-- ProcesoConciliacion
+ProcesoAutomatico <|-- ProcesoBajasYPausas
+ProcesoAutomatico ..> EjecucionProceso : crea y actualiza
+ProcesoFacturacionMensual --> ServicioFacturacion
+ProcesoRecordatorios --> ServicioEnvios
+ProcesoConciliacion --> PasarelaPagos
+ProcesoConciliacion --> ServicioCobros
+ProcesoBajasYPausas --> ServicioClientes
+
+AdaptadorStripe ..|> PasarelaPagos
+PasarelaPagos ..> PagoExterno
+ServicioCobros ..> PagoExterno
+
+ServicioEnvios --> "1..*" CanalMensajeria
+AdaptadorEmail ..|> CanalMensajeria
+AdaptadorWhatsApp ..|> CanalMensajeria
+
+ServicioAprobaciones "1" -- "0..*" SolicitudAprobacion : gestiona
+SolicitudAprobacion "1" *-- "1" OperacionAprobable : operacion
+EmitirFacturaPuntual ..|> OperacionAprobable
+EmitirRectificativa ..|> OperacionAprobable
+DeclararIncobrable ..|> OperacionAprobable
+AplicarCambioTarifa ..|> OperacionAprobable
+AplicarExcepcion ..|> OperacionAprobable
+EmitirFacturaPuntual --> ServicioFacturacion
+EmitirRectificativa --> ServicioFacturacion
+DeclararIncobrable --> ServicioFacturacion
+AplicarCambioTarifa --> RevisionTarifa
+AplicarExcepcion --> ExcepcionComercial
+
+note bottom of AdaptadorStripe
+  Traduce Stripe (simulado) a PasarelaPagos.
+  El detalle está en PatronesDiseno.md (PD-01)
+end note
+note bottom of AdaptadorWhatsApp
+  AdaptadorEmail y AdaptadorWhatsApp traducen
+  los servicios de email y WhatsApp simulados (PD-02)
 end note
 @enduml
