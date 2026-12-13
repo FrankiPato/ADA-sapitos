@@ -218,6 +218,7 @@ Si una clase se ve sin atributos en una vista, es porque su detalle está en otr
 - **`EjecucionProceso` con combinación única de proceso y periodo**, de modo que, si el proceso del día 1 se lanza dos veces, no se generen facturas duplicadas (NFR-11).
 - **`Envio` con combinación única de factura, tipo y fecha prevista**, para evitar que un mismo mensaje se envíe dos veces aunque el Servicio de mensajería tarde en responder (RB-23).
 - **Aplazamientos acordados.** Se modelan como una `Incidencia` de tipo `APLAZAMIENTO` con `fechaReanudacion`, que detiene los recordatorios de las facturas afectadas hasta esa fecha (FR-83, RB-22).
+- **Cada cambio de estado lo hace una operación con nombre fijo**, que se usa igual en el diagrama de clases y en los de secuencia (tabla "Ciclo de vida de los estados").
 - **Las operaciones** expresan las responsabilidades de cada clase; no son las firmas definitivas de la implementación.
 ### Enumeraciones
  
@@ -234,6 +235,27 @@ Para no recargar el diagrama, las enumeraciones figuran como tipo de los atribut
 | TipoSolicitud | DESCUENTO, IMPORTE_ALTO, CAMBIO_IMPORTE, RECTIFICATIVA, INCOBRABLE, CAMBIO_TARIFA, EXCEPCION |
 | TipoProceso | FACTURACION_MENSUAL, RECORDATORIOS, CONCILIACION, BAJAS_Y_PAUSAS, COPIA_SEGURIDAD |
 | Otras | TipoAsignacion, FuncionContacto, Idioma, OrigenBaja, TipoExcepcion, TipoSerie, TipoConciliacion, EstadoIncidencia, TipoEnvio, Canal, ResultadoEnvio, TipoPlantilla, EstadoSolicitud, TipoNotificacion |
+
+### Ciclo de vida de los estados
+ 
+Esta tabla fija qué operación cambia cada estado y quién la usa. Los diagramas de secuencia emplean estos mismos nombres.
+ 
+| Clase | Operación | Cambio de estado | La usa |
+|---|---|---|---|
+| `Factura` | `marcarPendienteAprobacion()` | BORRADOR → PENDIENTE_APROBACION (RB-13) | `ServicioFacturacion` |
+| `Factura` | `emitir(serie)` | BORRADOR, o PENDIENTE_APROBACION ya aprobada → EMITIDA | `ServicioFacturacion` |
+| `Factura` | `marcarPagada()` | EMITIDA, ENVIADA, ENVIO_FALLIDO o VENCIDA → PAGADA, solo si se cobra el total (RB-12, IN-02) | `ServicioCobros` |
+| `Factura` | `registrarDiferencia(importe)` | Las mismas → DIFERENCIA_IMPORTE (FR-46) | `ServicioCobros` |
+| `Factura` | `marcarRectificada(rectificativa)` | Cualquier factura emitida que no sea ANULADA ni RECTIFICADA → RECTIFICADA (RB-10) | `ServicioFacturacion`, al emitir la rectificativa |
+| `Factura` | `anular()` | PENDIENTE_APROBACION → ANULADA (rectificativa rechazada) | `ServicioFacturacion` |
+| `Pago` | `marcarAsociado()` | PENDIENTE_ASOCIAR → ASOCIADO | `ServicioCobros` |
+| `Pago` | `marcarConDiferencia()` | PENDIENTE_ASOCIAR → CON_DIFERENCIA | `ServicioCobros` |
+| `Pago` | `dejarPendiente()` | Sigue en PENDIENTE_ASOCIAR hasta que se asocie a mano en CU-14 | `ServicioCobros` |
+| `Cliente` | `solicitarBaja(fechaEfectiva, origen)` | ACTIVO o PAUSADO (`admiteBaja()`) → BAJA_SOLICITADA (RB-14) | `ServicioClientes` |
+| `Cliente` | `marcarInactivo(fecha)` | BAJA_SOLICITADA → INACTIVO | `ServicioClientes`, en la fecha efectiva |
+| `EjecucionProceso` | `cerrar(estado)` | EN_CURSO → CORRECTA, CON_ERRORES o FALLIDA | `ServicioCobros` y demás procesos |
+ 
+Dos consultas completan la tabla: `Factura.puedeRectificarse()` es verdadera si la factura tiene número, no es una rectificativa y no está ANULADA ni RECTIFICADA. `Factura.admiteConciliacionAutomatica()` es verdadera solo en EMITIDA, ENVIADA, ENVIO_FALLIDO y VENCIDA.
  
 ## Trazabilidad
  
@@ -349,6 +371,22 @@ Se han elaborado cuatro diagramas de secuencia correspondientes a los casos de u
 
 ---
 
+### Frontera con los servicios simulados y mensajes a BaseDatos
+ 
+* En CU-13, `ServicioCobros` habla con el `Adaptador de pagos` y este con `Stripe (simulado)`, que queda fuera del sistema. El adaptador solo devuelve como error que la pasarela no está disponible. El pago sin referencia y el pago ya procesado no son errores del servicio externo: Stripe responde bien y es el sistema quien decide qué hacer.
+* `notificarResponsable` crea una `Notificacion` interna y no sale del sistema. El envío de facturas usa el `Adaptador de mensajería`, que no se dibuja para no alargar los diagramas.
+* Todos los mensajes a `BaseDatos` los atienden los `Repositorios` de la arquitectura:
+ 
+| Mensaje | Qué hace | Tablas |
+|---|---|---|
+| `iniciarEjecucion` | Abre la ejecución del día y devuelve `consultadoHasta` | `EJECUCION_PROCESO` |
+| `registrarPago` | Inserta el pago y falla si la referencia ya existe | `PAGO` |
+| `buscarFacturas` | Devuelve las facturas candidatas de un pago | `FACTURA` |
+| `obtenerFacturasPendientes` | Consulta del apartado 5.4 | `FACTURA` |
+| `obtenerBajas` | Bajas cuya fecha efectiva es hoy | `BAJA`, `CLIENTE` |
+ 
+---
+
 ### Trazabilidad y consistencia de los diagramas de secuencia
 
 | Diagrama    | Requisitos y reglas vinculados                    | Participantes / responsabilidades                                                                                                            |
@@ -411,6 +449,37 @@ El diagrama representa la **arquitectura lógica en capas** del sistema sobre un
   * *Arquitectura de microservicios:* Descartada por introducir una complejidad operativa y de despliegue innecesaria para el tamaño del equipo y el alcance interno del sistema.
   * *Arquitectura orientada a eventos:* Descartada porque las tareas automáticas están regidas por hitos de calendario y fechas programadas, resolviéndose de forma más simple y determinista mediante un planificador centralizado.
 
+---
+
+### Propiedades de calidad y mecanismos
+ 
+Estos son los mecanismos concretos para poder garantizar una ejecución fiable y rápida:
+ 
+| Propiedad | Mecanismo | Componentes |
+|---|---|---|
+| Sin duplicados (**NFR-11**) | Restricciones únicas (referencia externa del pago, proceso y periodo, envío) y registro de cada pago antes de procesarlo | `ServicioCobros`, `ServicioFacturacion`, `Repositorios` |
+| Un fallo no para el proceso (**NFR-12**) | Una transacción por factura, pago o mensaje. El error se anota en `EjecucionProceso` y se sigue con el siguiente | `Planificador`, servicios |
+| Disponibilidad de la conciliación diaria | Reintentos, registro del fallo y recuperación desde la última ejecución correcta (ver abajo) | `Adaptador de pagos`, `ServicioCobros` |
+| Rendimiento (**NFR-09**) | Las tareas pesadas van en segundo plano y las operaciones cortas se responden al momento (tabla de abajo) | `Planificador` |
+| Consistencia con varios usuarios (**NFR-13**) | El número de factura se asigna con la serie bloqueada y las operaciones de varias tablas van en una transacción (**IN-03**) | `ServicioFacturacion`, `Repositorios` |
+ 
+**Conciliación diaria: reintentos y recuperación**
+ 
+1. **Reintentos:** el `Adaptador de pagos` intenta la consulta hasta 3 veces con espera creciente (1, 5 y 15 minutos). Son valores iniciales propuestos, que se guardarán como parámetros.
+2. **Registro del fallo:** si se agotan, la ejecución queda `FALLIDA` con el número de intentos y el motivo, visible en el seguimiento de procesos (CU-27).
+3. **Recuperación sin duplicados:** la siguiente ejecución diaria pide los pagos desde la última ejecución correcta. Puede incluir pagos ya procesados, que la restricción única ignora, así que no se pierde ni se duplica ningún pago, aunque el sistema haya estado caído.
+4. **Facturación del día 1:** si el sistema estaba caído ese día, al volver el `Planificador` genera lo pendiente una sola vez, porque `EjecucionProceso` es única por proceso y periodo.
+ 
+**Operaciones síncronas y asíncronas**
+ 
+| Operación | Tipo | Motivo |
+|---|---|---|
+| Alta, baja, edición y consultas, alta con prorrateo y aprobaciones | Síncrona | Son operaciones pequeñas y la persona espera el resultado |
+| Facturación mensual del día 1 | Asíncrona | Son miles de facturas, cada una en su transacción |
+| PDF en lote e informes grandes | Asíncrona | Tardan y el usuario puede seguir trabajando |
+| Envío de facturas y recordatorios | Asíncrona | La mensajería puede tardar o fallar y **RB-23** evita repetir envíos |
+| Conciliación diaria de pagos | Asíncrona | Depende de un servicio externo y puede necesitar reintentos |
+ 
 ---
 
 ### Trazabilidad con casos de uso y resto de vistas
