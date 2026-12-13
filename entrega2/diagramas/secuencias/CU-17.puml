@@ -9,6 +9,7 @@ entity "Cliente" as C
 database "BaseDatos" as BD
 entity "Suscripcion" as S
 control "Planificador" as P
+control "ProcesoBajasYPausas" as PB
 actor "Planificador del sistema" as PL
 
 UO -> UI : solicitarBaja(cliente, fechaEfectiva)
@@ -49,14 +50,21 @@ deactivate UI
 
 PL -> P : ejecutarTareasDelDia(fecha)
 activate P
-P -> SC : procesarBajasYPausas(fecha)
-activate SC
-SC -> BD : obtenerBajas(fecha)
-BD --> SC : bajas
-SC -> B : hacerEfectiva()
-B -> S : finalizar(fecha)
-SC -> BD : guardar(cliente)
-deactivate SC
+P -> PB : ejecutar(fecha)
+activate PB
+note right of PB : Método plantilla de ProcesoAutomatico (PD-04):\ncrea la EjecucionProceso y registra los fallos
+PB -> PB : obtenerElementos(fecha)
+PB -> BD : buscarBajasYPausas(fecha)
+BD --> PB : suscripciones con baja o pausa hoy
+loop para cada suscripción
+  PB -> SC : procesarBajaOPausa(suscripcion, fecha)
+  activate SC
+  SC -> B : hacerEfectiva()
+  B -> S : finalizar(fecha)
+  SC -> BD : guardar(cliente)
+  deactivate SC
+end
+deactivate PB
 deactivate P
 
 note over PL, S

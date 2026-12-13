@@ -18,7 +18,9 @@ activate SF
 create entity "FacturaRectificativa" as R
 SF -> R : new(factura, motivo)
 SF -> R : calcularTotales()
-SF -> SA : solicitar(RECTIFICATIVA, usuario, importe)
+create control "op : EmitirRectificativa" as OP
+SF -> OP : new(rectificativa)
+SF -> SA : solicitar(RECTIFICATIVA, usuario, importe, op)
 activate SA
 SA --> SF : solicitud
 deactivate SA
@@ -34,10 +36,10 @@ AD -> UI : resolver(solicitud, decision)
 activate UI
 UI -> SA : resolver(solicitud, administrador, decision)
 activate SA
-SA --> UI : resultado
-deactivate SA
 alt aprobada
-  UI -> SF : emitirFactura(rectificativa)
+  SA -> OP : ejecutar()
+  activate OP
+  OP -> SF : emitirFactura(rectificativa)
   activate SF
   SF -> R : emitir(serie)
   R -> SE : siguienteNumero()
@@ -47,14 +49,27 @@ alt aprobada
   SF -> SF : generarPDF(rectificativa)
   SF -> BD : guardar(rectificativa, original)
   SF ->> EN : enviarFactura(rectificativa)
-  SF --> UI : ok
   deactivate SF
+  deactivate OP
+  SA --> UI : aprobada
   UI --> AD : mostrarConfirmacion()
 else rechazada
+  SA -> OP : descartar()
+  activate OP
+  OP -> SF : descartarBorrador(rectificativa)
+  deactivate OP
+  SA --> UI : rechazada
   UI --> AD : mostrarRechazo()
   note over UI, F : La rectificativa no se emite y la\nfactura original no cambia
 end
+deactivate SA
 deactivate UI
+
+note right of OP
+  Command (PD-03): ServicioAprobaciones solo
+  llama a ejecutar() o descartar(); no sabe
+  qué tipo de operación está aprobando
+end note
 
 note right of F
   La factura original nunca se modifica:

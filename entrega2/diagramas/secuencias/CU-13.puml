@@ -3,10 +3,11 @@ title CU-13 Conciliar pagos · pasarela no disponible, pago repetido, pago corre
 autonumber
 actor "Planificador del sistema" as PL
 control "Planificador" as P
-control "ServicioCobros" as SC
+control "ProcesoConciliacion" as PC
 entity "EjecucionProceso" as EP
-participant "Adaptador de pagos" as AP
+participant "PasarelaPagos\n(AdaptadorStripe)" as AP
 participant "Stripe (simulado)" as ST
+control "ServicioCobros" as SC
 database "BaseDatos" as BD
 entity "Pago" as PA
 entity "Factura" as F
@@ -14,23 +15,30 @@ control "ServicioEnvios" as EN
 
 PL -> P : ejecutarTareasDelDia(fecha)
 activate P
-P -> SC : consultarPagos(fecha)
-activate SC
+P -> PC : ejecutar(fecha)
+activate PC
+note right of PC : Método plantilla de ProcesoAutomatico (PD-04)
+PC -> BD : buscarEjecucion(CONCILIACION, fecha)
+BD --> PC : ninguna
 create EP
-SC -> EP : new(CONCILIACION, fecha)
-SC -> AP : obtenerPagos(desdeUltimaEjecucionCorrecta)
+PC -> EP : new(CONCILIACION, fecha)
+PC -> PC : obtenerElementos(fecha)
+PC -> AP : obtenerPagos(desdeUltimaEjecucionCorrecta)
 activate AP
-AP -> ST : consultar pagos
-alt Stripe no responde
+AP -> ST : listarPaymentIntents(creadoDesde)
+alt Stripe no responde (tras los reintentos)
   ST --> AP : error / sin respuesta
-  AP --> SC : error
-  SC -> EP : registrarFallo("pasarela no disponible")
-  note over SC, F : No se cambia ninguna factura ni ningún saldo.\nLa siguiente ejecución vuelve a pedir los pagos\ndesde la última ejecución correcta
+  AP --> PC : error
+  PC -> EP : registrarFallo("pasarela no disponible")
+  note over PC, F : No se cambia ninguna factura ni ningún saldo.\nLa siguiente ejecución vuelve a pedir los pagos\ndesde la última ejecución correcta
 else Stripe responde
-  ST --> AP : pagos
-  AP --> SC : pagos
+  ST --> AP : pagos (formato de Stripe)
+  AP --> PC : List<PagoExterno>
   deactivate AP
   loop para cada pago
+    PC -> PC : procesar(pago, ejecucion)
+    PC -> SC : conciliarPago(pago, ejecucion)
+    activate SC
     SC -> BD : existePago(referenciaExterna)
     BD --> SC : resultado
     note right of SC : Control de duplicados:\nantes de tocar ninguna factura
@@ -55,10 +63,14 @@ else Stripe responde
       end
       SC -> BD : guardar(pago)
     end
+    deactivate SC
+    PC -> EP : registrarProcesado()
   end
 end
-SC --> P : ejecucion
-deactivate SC
+PC -> PC : alTerminar(ejecucion)
+PC -> BD : guardar(ejecucion)
+PC --> P : ejecucion
+deactivate PC
 deactivate P
 
 note right of F
