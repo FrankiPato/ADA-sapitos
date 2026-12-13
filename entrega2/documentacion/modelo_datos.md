@@ -25,6 +25,7 @@ En los diagramas, `*` indica que la columna es obligatoria (NOT NULL).
   - `FACTURA (0..1)` — `FACTURA (0..N)`: una rectificativa apunta a la factura que corrige.
   - `PAGO` y `FACTURA` se relacionan muchos a muchos a través de `CONCILIACION`.
   - `USUARIO (1)` — `SOLICITUD_APROBACION (0..N)` como solicitante, y `USUARIO (0..1)` como aprobador, porque mientras está pendiente no hay aprobador.
+  - `FACTURA (0..1)` — `SOLICITUD_APROBACION (0..N)`: la solicitud guarda la factura a la que afecta (puntual, rectificativa o incobrable). Se añadió en la Entrega 3 al aplicar el patrón Command (PD-03), para poder ejecutar la operación cuando se aprueba. Los cambios de tarifa y las excepciones ya apuntaban a su solicitud.
 - **Datos fiscales copiados.** `FACTURA.datos_fiscales_emitidos` guarda los datos del cliente en el momento de emitir, para que una factura emitida no cambie aunque se modifique el cliente (RB-10, FR-32).
 - **No hay borrado físico.** Clientes, contactos y usuarios se desactivan o anonimizan con las columnas `estado`, `activo` y `anonimizado` (RB-19, FR-12).
 

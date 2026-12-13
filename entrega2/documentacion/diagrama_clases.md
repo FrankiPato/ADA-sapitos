@@ -2,9 +2,9 @@
 
 ## Alcance
 
-El diagrama representa la estructura estática del sistema de facturación y cobros de Turbine: las clases del dominio (clientes, suscripciones, facturas, pagos…) y las clases de control que aplican las reglas de negocio. Los sistemas externos (Stripe y el servicio de mensajería simulados) no se modelan como clases: aparecen en el diagrama de arquitectura.
+El diagrama representa la estructura estática del sistema de facturación y cobros de Turbine: las clases del dominio (clientes, suscripciones, facturas, pagos…) y las clases de control que aplican las reglas de negocio. Los sistemas externos (Stripe y el servicio de mensajería simulados) no se modelan como clases: aparecen en el diagrama de arquitectura. Lo que sí se modela, desde la Entrega 3, son los adaptadores que los traducen a nuestras interfaces.
 
-Tiene 40 clases (29 del dominio, 5 de registro del sistema y 6 de control). Como no se leen bien en una sola página, lo hemos dividido en una vista general y tres vistas más específicas donde se encuentran al menos uno de los bloques de la vista general (`diagramas/Clases/diagrama_clases.puml`):
+Tiene 40 clases (29 del dominio, 5 de registro del sistema y 6 de control), más 17 clases e interfaces añadidas en la Entrega 3 al aplicar los patrones de diseño. Como no se leen bien en una sola página, lo hemos dividido en una vista general y cuatro vistas más específicas donde se encuentran al menos uno de los bloques de la vista general (`diagramas/Clases/diagrama_clases.puml`):
 
 | Vista | Contenido |
 |---|---|
@@ -12,6 +12,7 @@ Tiene 40 clases (29 del dominio, 5 de registro del sistema y 6 de control). Como
 | Vista 1 | Usuarios, clientes, contactos, suscripciones, pausas, bajas y tarifas |
 | Vista 2 | Facturas, líneas, series, impuestos, pagos, conciliaciones, envíos e incidencias |
 | Vista 3 | Clases de control (planificador y servicios) y registro del sistema (notificaciones, auditoría, procesos, parámetros e importaciones) |
+| Vista 4 (Entrega 3) | Patrones de diseño: procesos automáticos (Template Method), adaptadores de pagos y de mensajería (Adapter) y operaciones que esperan aprobación (Command). Se explican en `entrega3/report/PatronesDiseno.md` |
 
 Cuando una clase aparece en una vista sin atributos es porque está detallada en otra; se muestra en su respectivo paquete y se pone solo para mostrar la relación.
 
@@ -24,8 +25,9 @@ Cuando una clase aparece en una vista sin atributos es porque está detallada en
 - **Clases asociación.** `AsignacionCliente` (fechas de una asignación o sustitución, FR-07 y UR-19), `ClienteContacto` (función de un contacto en cada empresa, FR-82) y `Conciliacion` (importe aplicado de un pago a una factura, FR-43 y FR-47).
 - **`Pago` y `Factura` se relacionan muchos a muchos** a través de `Conciliacion`: un pago puede cubrir varias facturas y una factura puede pagarse en varios pagos. Solo se marca pagada cuando el total está cubierto (RB-12).
 - **Seis clases de control** agrupan las reglas de negocio por área: `ServicioClientes` (clientes, suscripciones, pausas y bajas), `ServicioFacturacion`, `ServicioCobros` (pagos, recordatorios e incidencias), `ServicioAprobaciones`, `ServicioEnvios` y `Planificador`. Hemos preferido pocas clases con responsabilidades claras antes que una por cada caso de uso.
-- **`Planificador`** es la parte interna del sistema que ejecuta lo que en los casos de uso es el actor "Planificador del sistema": cada día lanza las tareas de facturación, cobros, bajas y pausas. Se relaciona con esos servicios mediante agregación (A-18).
-- **Los sistemas externos no son clases.** `ServicioCobros` y `ServicioEnvios` usan Stripe y la mensajería a través del Adaptador de pagos y del Adaptador de mensajería, que se representan en el diagrama de arquitectura (A-08, NFR-24).
+- **`Planificador`** es la parte interna del sistema que ejecuta lo que en los casos de uso es el actor "Planificador del sistema": cada día lanza los procesos automáticos de facturación, recordatorios, conciliación, bajas y pausas (A-18). Desde la Entrega 3, cada proceso es una subclase de `ProcesoAutomatico` (patrón Template Method, PD-04), que se encarga de registrar la ejecución y los fallos sin duplicar nada.
+- **Los sistemas externos no son clases, pero sus adaptadores sí.** Los pagos de Stripe llegan a través de la interfaz `PasarelaPagos` (implementada por `AdaptadorStripe`) y los mensajes salen por `CanalMensajeria` (implementada por `AdaptadorEmail` y `AdaptadorWhatsApp`). Es el patrón Adapter (PD-01 y PD-02) y corresponde a la capa de integración de la arquitectura (A-08, NFR-24).
+- **Las operaciones que necesitan aprobación se guardan como objetos.** Cada `SolicitudAprobacion` tiene una `OperacionAprobable` que se ejecuta al aprobarla o se descarta al rechazarla (patrón Command, PD-03). La solicitud se relaciona con la factura afectada (`afecta a`).
 - **`EjecucionProceso` con proceso y periodo únicos**, para que si el proceso del día 1 se lanza dos veces no se dupliquen facturas (NFR-11).
 - **`Envio` con factura, tipo y fecha prevista únicos**, para no enviar dos veces el mismo mensaje aunque el Servicio de mensajería tarde en responder (RB-23).
 - **Aplazamientos negociados.** Se representan como una `Incidencia` de tipo `APLAZAMIENTO` con `fechaReanudacion`, que pausa los recordatorios de las facturas afectadas hasta esa fecha (FR-83, RB-22).
@@ -59,8 +61,8 @@ Para no cargar el diagrama, las enumeraciones se indican como tipo de los atribu
 | FR-16 a FR-20, FR-52 a FR-56, RB-05, RB-14, RB-15 · CU-06, CU-17, CU-18 | `Suscripcion.calcularProrrateo`, `Pausa`, `Baja`, `ServicioClientes` | Alta con prorrateo, pausas y bajas |
 | FR-57, FR-58, FR-81, RB-02, RB-03 · CU-20 | `RangoTarifa`, `RevisionTarifa`, `ExcepcionComercial` | Tarifas y su revisión anual |
 | FR-21 a FR-34, FR-80, RB-04, RB-09 a RB-11, RB-16 · CU-07, CU-08, CU-09, CU-12 | `Factura` y subclases, `LineaFactura`, `Serie`, `Impuesto`, `ServicioFacturacion` | Facturas puntuales, recurrentes, proporcionales y rectificativas |
-| FR-42 a FR-48, RB-12 · CU-13, CU-14 | `Pago`, `Conciliacion`, `ServicioCobros.consultarPagos`, `asociarPago` | Consulta de pagos y conciliación |
-| FR-35 a FR-41, RB-07, RB-08, RB-23 · CU-10, CU-11 | `Envio`, `PlantillaMensaje`, `ServicioEnvios`, `ServicioCobros.enviarRecordatoriosDelDia` | Envío de facturas y recordatorios sin duplicados |
+| FR-42 a FR-48, RB-12 · CU-13, CU-14 | `Pago`, `Conciliacion`, `ProcesoConciliacion`, `PasarelaPagos`, `ServicioCobros.conciliarPago`, `asociarPago` | Consulta de pagos y conciliación |
+| FR-35 a FR-41, RB-07, RB-08, RB-23 · CU-10, CU-11 | `Envio`, `PlantillaMensaje`, `ServicioEnvios`, `ProcesoRecordatorios`, `CanalMensajeria` | Envío de facturas y recordatorios sin duplicados |
 | FR-49, FR-50, FR-83, RB-22 · CU-15 | `Incidencia`, `Comentario`, `ServicioCobros.registrarAplazamiento` | Disputas, incidencias y aplazamientos |
 | FR-51, FR-58 a FR-61, RB-13 · CU-16, CU-21, CU-22 | `SolicitudAprobacion`, `ServicioAprobaciones` | Aprobaciones con separación de funciones |
 | FR-62 a FR-68 · CU-23, CU-25 | `Notificacion`, `ServicioEnvios.notificarResponsable`, `Administrador.consultarDashboard`, `generarInforme` | Avisos, dashboard e informes |
