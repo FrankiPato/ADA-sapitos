@@ -1,0 +1,89 @@
+@startuml PD04_template_procesos_clases
+title PD-04 Template Method: procesos automáticos del Planificador
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFCC
+  BorderColor #A80036
+  ArrowColor #A80036
+}
+skinparam stereotypeCBackgroundColor #E8F0FB
+hide circle
+
+class Planificador {
+  - horaEjecucion : String
+  + ejecutarTareasDelDia(fecha : Date) : void
+}
+abstract class ProcesoAutomatico <<AbstractClass>> {
+  # tipo : TipoProceso
+  + ejecutar(fecha : Date) : EjecucionProceso {leaf}
+  # periodo(fecha : Date) : String
+  # {abstract} obtenerElementos(fecha : Date) : List<Object>
+  # {abstract} procesar(elemento : Object, ejecucion : EjecucionProceso) : void
+  # alTerminar(ejecucion : EjecucionProceso) : void
+}
+class ProcesoFacturacionMensual <<ConcreteClass>> {
+  # periodo(fecha : Date) : String
+  # obtenerElementos(fecha : Date) : List<Object>
+  # procesar(elemento : Object, ejecucion : EjecucionProceso) : void
+}
+class ProcesoRecordatorios <<ConcreteClass>> {
+  # obtenerElementos(fecha : Date) : List<Object>
+  # procesar(elemento : Object, ejecucion : EjecucionProceso) : void
+}
+class ProcesoConciliacion <<ConcreteClass>> {
+  # obtenerElementos(fecha : Date) : List<Object>
+  # procesar(elemento : Object, ejecucion : EjecucionProceso) : void
+}
+class ProcesoBajasYPausas <<ConcreteClass>> {
+  # obtenerElementos(fecha : Date) : List<Object>
+  # procesar(elemento : Object, ejecucion : EjecucionProceso) : void
+}
+class EjecucionProceso {
+  - proceso : TipoProceso
+  - periodo : String
+  - procesados : int
+  - fallos : int
+  + registrarProcesado() : void
+  + registrarFallo(motivo : String) : void
+}
+class ServicioFacturacion {
+  + generarFacturaRecurrente(suscripcion : Suscripcion, periodo : String) : FacturaRecurrente
+}
+class ServicioEnvios {
+  + enviarRecordatorio(factura : Factura) : void
+  + notificarResponsable(cliente : Cliente, mensaje : String) : Notificacion
+}
+class ServicioCobros {
+  + conciliarPago(pago : PagoExterno, ejecucion : EjecucionProceso) : void
+}
+class ServicioClientes {
+  + procesarBajaOPausa(suscripcion : Suscripcion, fecha : Date) : void
+}
+interface PasarelaPagos
+
+Planificador "1" o-down- "4" ProcesoAutomatico : lanza
+ProcesoAutomatico <|-- ProcesoFacturacionMensual
+ProcesoAutomatico <|-- ProcesoRecordatorios
+ProcesoAutomatico <|-- ProcesoConciliacion
+ProcesoAutomatico <|-- ProcesoBajasYPausas
+ProcesoAutomatico .left.> EjecucionProceso : crea y actualiza
+ProcesoAutomatico ..> ServicioEnvios : avisa si\nhay fallos
+ProcesoFacturacionMensual -down-> ServicioFacturacion
+ProcesoRecordatorios -down-> ServicioEnvios
+ProcesoConciliacion -down-> PasarelaPagos
+ProcesoConciliacion -down-> ServicioCobros
+ProcesoBajasYPausas -down-> ServicioClientes
+
+note right of ProcesoAutomatico
+  ejecutar() es el método plantilla y no se redefine:
+  1. Busca la EjecucionProceso de (tipo, periodo) y, si no
+     existe, la crea (UNIQUE en EJECUCION_PROCESO)
+  2. Si se repite el proceso, los elementos ya hechos no se
+     duplican: UNIQUE de facturas, pagos y envíos (NFR-11)
+  3. obtenerElementos(); si falla, registra el fallo y termina
+  4. Para cada elemento: procesar(); si un elemento falla,
+     registra el fallo y sigue con el siguiente (NFR-12)
+  5. alTerminar(): por defecto avisa al responsable si hubo fallos
+end note
+@enduml

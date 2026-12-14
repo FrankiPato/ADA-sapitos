@@ -1,0 +1,61 @@
+@startuml PD01_adapter_pagos_clases
+title PD-01 Adapter: acceso a la pasarela de pagos
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFCC
+  BorderColor #A80036
+  ArrowColor #A80036
+}
+skinparam stereotypeCBackgroundColor #E8F0FB
+hide circle
+
+class ServicioCobros {
+  + conciliarPago(pago : PagoExterno, ejecucion : EjecucionProceso) : void
+}
+interface PasarelaPagos <<Target>> {
+  + obtenerPagos(desde : DateTime) : List<PagoExterno>
+}
+class AdaptadorStripe <<Adapter>> {
+  - api : StripeSimulado
+  - reintentos : int
+  + obtenerPagos(desde : DateTime) : List<PagoExterno>
+  - convertir(intento : PaymentIntent) : PagoExterno
+}
+class StripeSimulado <<Adaptee>> <<sistema externo>> {
+  + listarPaymentIntents(creadoDesde : long) : List<PaymentIntent>
+}
+class PagoExterno {
+  - referenciaExterna : String
+  - referenciaCliente : String
+  - importe : Decimal
+  - moneda : String
+  - fechaPago : DateTime
+}
+class ProcesoConciliacion <<Client>>
+class AdaptadorTransferencias <<futuro>> {
+  + obtenerPagos(desde : DateTime) : List<PagoExterno>
+}
+
+ProcesoConciliacion --> PasarelaPagos : pide los pagos
+ProcesoConciliacion --> ServicioCobros : concilia cada pago
+AdaptadorStripe ..|> PasarelaPagos
+AdaptadorTransferencias ..|> PasarelaPagos
+AdaptadorStripe --> StripeSimulado : traduce las llamadas
+PasarelaPagos ..> PagoExterno : devuelve
+ServicioCobros ..> PagoExterno : usa
+
+note right of AdaptadorStripe
+  Convierte el formato de Stripe al nuestro:
+  - importe en céntimos (int) -> Decimal en euros
+  - fecha Unix (long) -> DateTime
+  - metadata.factura -> referenciaCliente
+  - id del PaymentIntent -> referenciaExterna
+  Reintenta antes de dar el fallo por bueno
+end note
+note bottom of AdaptadorTransferencias
+  Ejemplo de ampliación (NFR-24):
+  otra fuente de pago sin cambiar
+  ServicioCobros ni ProcesoConciliacion
+end note
+@enduml

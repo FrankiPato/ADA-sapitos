@@ -1,0 +1,26 @@
+@startuml PD01_adapter_pagos_secuencia
+title PD-01 Adapter: obtención de los pagos en la conciliación diaria (CU-13)
+skinparam shadowing false
+skinparam sequenceParticipant underline
+autonumber
+participant "conciliacion:\nProcesoConciliacion" as PC
+participant "pasarela:\nAdaptadorStripe" as AS
+participant "api:\nStripeSimulado" as ST
+
+PC -> AS : obtenerPagos(desdeUltimaEjecucionCorrecta)
+activate AS
+AS -> ST : listarPaymentIntents(creadoDesde : long)
+activate ST
+alt Stripe responde
+  ST --> AS : List<PaymentIntent> (importes en céntimos)
+  deactivate ST
+  loop para cada PaymentIntent
+    AS -> AS : convertir(intento)
+  end
+  AS --> PC : List<PagoExterno> (importes Decimal en euros)
+else Stripe no responde tras los reintentos
+  AS --> PC : error "pasarela no disponible"
+  note right of PC : La ejecución se registra con el fallo\ny no se toca ninguna factura (CU-13 FE-2)
+end
+deactivate AS
+@enduml

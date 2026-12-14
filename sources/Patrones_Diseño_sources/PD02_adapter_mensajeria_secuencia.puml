@@ -1,0 +1,32 @@
+@startuml PD02_adapter_mensajeria_secuencia
+title PD-02 Adapter: envío de una factura a un contacto con email y WhatsApp (CU-10)
+skinparam shadowing false
+skinparam sequenceParticipant underline
+autonumber
+participant "envios:\nServicioEnvios" as SE
+participant "envio:\nEnvio" as EV
+participant "email:\nAdaptadorEmail" as AE
+participant "CorreoSimulado" as CS
+participant "whatsapp:\nAdaptadorWhatsApp" as AW
+participant "WhatsAppSimulado" as WS
+
+loop para cada canal del contacto
+  alt canal = EMAIL
+    SE -> AE : enviar(email, asunto, texto, pdf)
+    activate AE
+    AE -> CS : sendMail(to, subject, html, [pdf])
+    CS --> AE : id o error de rebote
+    AE --> SE : ResultadoEnvio (+ motivo)
+    deactivate AE
+  else canal = WHATSAPP [consentimiento]
+    SE -> AW : enviar(telefono, asunto, texto, pdf)
+    activate AW
+    AW -> WS : sendTemplate(+34..., plantilla, params, urlPdf)
+    WS --> AW : código de estado
+    AW --> SE : ResultadoEnvio (+ motivo)
+    deactivate AW
+  end
+  SE -> EV : registrarResultado(resultado, motivo)
+end
+note over SE : ServicioEnvios no sabe cómo funciona cada\nservicio externo: solo usa CanalMensajeria
+@enduml

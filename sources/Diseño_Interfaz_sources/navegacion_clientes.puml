@@ -1,0 +1,53 @@
+@startuml navegacion_clientes
+' Navegación de clientes, suscripciones, pausas y bajas
+title Navegación: clientes y suscripciones
+skinparam state {
+  BackgroundColor #F5F7FA
+  BorderColor #4B5563
+  FontSize 12
+}
+hide empty description
+left to right direction
+
+state "Menú: Clientes" as M
+state "UI-04: Listado de clientes" as Clientes
+state "UI-05: Ficha de cliente" as Ficha
+state "UI-06: Alta / edición de cliente" as AltaCliente
+state "UI-07: Importar clientes (CSV)" as Importar
+state "UI-08: Alta de suscripción" as Suscripcion
+state "UI-09: Pausar suscripción" as Pausa <<dialogo>>
+state "UI-10: Baja de cliente" as Baja <<dialogo>>
+state "UI-12: Editor de factura puntual" as Editor
+state "UI-14: Detalle de factura" as Detalle
+state "UI-17: Incidencia" as Incidencia
+
+M --> Clientes
+' Clientes
+Clientes --> Ficha : Seleccionar cliente\n[asignado o administrador]
+Clientes --> Clientes : Filtrar / sin resultados
+Clientes --> AltaCliente : Nuevo cliente
+Clientes --> Importar : Importar CSV
+AltaCliente --> Ficha : Guardar [datos válidos]
+AltaCliente --> AltaCliente : Guardar [falta un dato\no id. fiscal duplicado] / mostrar error
+AltaCliente --> Ficha : Id. fiscal de cliente dado de baja\n/ Reactivar
+AltaCliente --> Clientes : Cancelar
+Importar --> Importar : Fichero no válido o\nninguna fila válida / mostrar motivo
+Importar --> Clientes : Importar filas válidas\n/ ver resumen
+Importar --> Clientes : Cancelar importación
+
+' Ficha y suscripción
+Ficha --> AltaCliente : Editar
+Ficha --> Suscripcion : Crear suscripción
+Suscripcion --> Ficha : Confirmar alta [datos fiscales completos]
+Suscripcion --> Suscripcion : Confirmar alta [faltan datos fiscales]\n/ indicar cuáles
+Suscripcion --> AltaCliente : Completar datos del cliente
+Suscripcion --> Ficha : Cancelar
+Ficha --> Pausa : Pausar suscripción
+Pausa --> Ficha : Pausar [datos completos] / Cancelar
+Ficha --> Baja : Solicitar baja
+Baja --> Ficha : Confirmar baja (aviso si hay\nfacturas pendientes) / Cancelar
+Ficha --> Incidencia : Abrir incidencia / aplazamiento
+
+Ficha --> Editor : Factura puntual
+Ficha --> Detalle : Seleccionar factura
+@enduml

@@ -1,0 +1,51 @@
+@startuml navegacion_facturas
+' Navegación de facturas, pagos, incidencias e incobrables
+title Navegación: facturas y cobros
+skinparam state {
+  BackgroundColor #F5F7FA
+  BorderColor #4B5563
+  FontSize 12
+}
+hide empty description
+left to right direction
+
+state "UI-05: Ficha de cliente" as Ficha
+state "UI-11: Listado de facturas" as Facturas
+state "UI-12: Editor de factura puntual" as Editor
+state "UI-13: Vista previa y emisión" as Previa
+state "UI-14: Detalle de factura" as Detalle
+state "UI-15: Factura rectificativa" as Rectificar
+state "UI-16: Pagos pendientes" as Pagos
+state "UI-17: Incidencia" as Incidencia
+state "UI-18: Declarar incobrable" as Incobrable <<dialogo>>
+state "UI-19: Aprobaciones\n(Mis solicitudes)" as Aprob
+
+' Facturas
+Ficha --> Editor : Factura puntual
+Facturas --> Editor : Factura puntual
+Facturas --> Detalle : Seleccionar factura
+Ficha --> Detalle : Seleccionar factura
+Editor --> Editor : Línea no válida / indicar línea y dato
+Editor --> Facturas : Guardar borrador / Eliminar borrador
+Editor --> Previa : Revisar y emitir [líneas válidas]
+Previa --> Editor : Volver a editar /\nfalta un dato fiscal
+Previa --> Detalle : Emitir [no necesita aprobación]\n/ número, PDF y envío
+Previa --> Detalle : Enviar a aprobación\n[descuento o importe alto]
+Detalle --> Detalle : Reenviar factura\n[envío fallido, contacto corregido]
+Detalle --> Rectificar : Rectificar [factura emitida]
+Rectificar --> Detalle : Enviar a aprobación / Cancelar
+Detalle --> Incidencia : Abrir incidencia / disputa / aplazamiento
+Detalle --> Incobrable : Declarar incobrable\n[Administrador]
+Incobrable --> Detalle : Enviar a aprobación [con motivo]\n/ Cancelar
+Incobrable --> Incobrable : Sin motivo / botón desactivado
+
+' Cobros
+Pagos --> Pagos : Asociar o deshacer [con motivo]\n/ cliente no asignado: denegado
+Pagos --> Detalle : Ver factura
+Incidencia --> Incidencia : Añadir comentario /\nCerrar [sin resolución]: error
+Incidencia --> Detalle : Cerrar [con resolución]
+Previa --> Aprob : Ver estado de la solicitud
+Rectificar --> Aprob : Ver estado de la solicitud
+Aprob --> Previa : Solicitud aprobada\n/ Emitir
+Aprob --> Editor : Solicitud rechazada\n/ vuelve a borrador
+@enduml

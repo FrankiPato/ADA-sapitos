@@ -1,0 +1,57 @@
+@startuml PD02_adapter_mensajeria_clases
+title PD-02 Adapter: envío de mensajes por email y WhatsApp
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFCC
+  BorderColor #A80036
+  ArrowColor #A80036
+}
+skinparam stereotypeCBackgroundColor #E8F0FB
+hide circle
+
+class ServicioEnvios <<Client>> {
+  - canales : Map<Canal, CanalMensajeria>
+  + enviarFactura(factura : Factura) : void
+  + enviarRecordatorio(factura : Factura) : void
+}
+interface CanalMensajeria <<Target>> {
+  + enviar(destinatario : String, asunto : String, texto : String, pdf : String [0..1]) : ResultadoEnvio
+}
+class AdaptadorEmail <<Adapter>> {
+  - servidor : CorreoSimulado
+  + enviar(destinatario : String, asunto : String, texto : String, pdf : String [0..1]) : ResultadoEnvio
+}
+class AdaptadorWhatsApp <<Adapter>> {
+  - api : WhatsAppSimulado
+  + enviar(destinatario : String, asunto : String, texto : String, pdf : String [0..1]) : ResultadoEnvio
+}
+class CorreoSimulado <<Adaptee>> <<sistema externo>> {
+  + sendMail(to : String, subject : String, html : String, attachments : List<File>) : String
+}
+class WhatsAppSimulado <<Adaptee>> <<sistema externo>> {
+  + sendTemplate(phoneE164 : String, template : String, params : List<String>, documentUrl : String) : int
+}
+class Envio {
+  - canal : Canal
+  - resultado : ResultadoEnvio
+  + registrarResultado(resultado : ResultadoEnvio, motivo : String) : void
+}
+
+ServicioEnvios -down-> "1..*" CanalMensajeria : elige según Envio.canal
+AdaptadorEmail .up.|> CanalMensajeria
+AdaptadorWhatsApp .up.|> CanalMensajeria
+AdaptadorEmail -down-> CorreoSimulado
+AdaptadorWhatsApp -down-> WhatsAppSimulado
+ServicioEnvios .right.> Envio : crea y actualiza
+
+note left of AdaptadorEmail
+  Texto -> HTML, PDF como adjunto.
+  Rebote o error -> ResultadoEnvio de fallo
+  con el motivo
+end note
+note right of AdaptadorWhatsApp
+  Teléfono -> formato E.164, PDF como enlace.
+  Código de estado numérico -> ResultadoEnvio
+end note
+@enduml

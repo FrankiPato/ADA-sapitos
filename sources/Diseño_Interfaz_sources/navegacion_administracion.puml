@@ -1,0 +1,55 @@
+@startuml navegacion_administracion
+' Navegación de aprobaciones y pantallas de administración y sistema
+title Navegación: aprobaciones, administración y sistema
+skinparam state {
+  BackgroundColor #F5F7FA
+  BorderColor #4B5563
+  FontSize 12
+}
+hide empty description
+left to right direction
+
+state "Menú lateral" as Menu
+state "UI-03: Pantalla de trabajo" as Trabajo
+state "UI-19: Bandeja de aprobaciones" as Aprob {
+  state "Pendientes de aprobar\n(Administrador)" as Pend
+  state "Mis solicitudes\n(cualquier rol)" as Mias
+  state "Detalle de solicitud" as DetSol
+}
+state "UI-20: Revisión anual de tarifas" as Tarifas
+state "UI-21: Dashboard e informes" as Dash
+state "UI-11: Listado de facturas\n(filtrado por la cifra)" as Facturas
+state "UI-22: Usuarios y asignaciones" as Usuarios
+state "UI-23: Configuración" as Config
+state "UI-24: Auditoría y estado" as Audit
+
+Menu --> Aprob : Aprobaciones
+Menu --> Tarifas : Revisión de tarifas [Administrador]
+Menu --> Dash : Dashboard e informes [Administrador]
+Menu --> Usuarios : Usuarios [Administrador]
+Menu --> Config : Configuración [Superadministrador]
+Menu --> Audit : Auditoría y estado [Superadministrador]
+Trabajo --> Mias : Ver mis solicitudes
+Trabajo --> Pend : Aprobación pendiente\n[Administrador]
+Pend --> DetSol : Seleccionar solicitud
+DetSol --> Pend : Aprobar / Rechazar [con comentario]
+DetSol --> DetSol : Aprobar [es el solicitante y supera\nel umbral] / botones desactivados
+Mias --> DetSol : Ver resultado y comentario
+
+Tarifas --> Tarifas : Introducir facturación anual / proponer rango\n(sin dato: queda pendiente)
+Tarifas --> Mias : Proponer cambio [rango distinto]\n/ crea solicitud
+
+Dash --> Facturas : Pulsar una cifra
+Dash --> Dash : Informe, exportación CSV/PDF o paquete\npara la gestoría [grande: en segundo plano]\n/ periodo sin datos: avisar
+
+Usuarios --> Usuarios : Crear, editar, asignar clientes [email del dominio]\no desactivar (cierra sus sesiones)
+
+Config --> Config : Guardar [valores válidos]\n/ valor no válido: indicar cuál
+Audit --> Audit : Filtrar auditoría /\nver detalle de una ejecución
+
+note bottom of Config
+  UI-23 y UI-24: solo Superadministrador.
+  UI-20, UI-21, UI-22: Administrador y Superadministrador.
+  Cualquier otro rol -> acceso denegado.
+end note
+@enduml

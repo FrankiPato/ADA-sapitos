@@ -1,0 +1,85 @@
+@startuml PD03_command_aprobaciones_clases
+title PD-03 Command: operaciones que esperan una aprobación
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFCC
+  BorderColor #A80036
+  ArrowColor #A80036
+}
+skinparam stereotypeCBackgroundColor #E8F0FB
+hide circle
+
+class ServicioFacturacion <<Client / Receiver>> {
+  + crearRectificativa(original : Factura, motivo : String) : FacturaRectificativa
+  + emitirFactura(factura : Factura) : void
+  + declararIncobrable(factura : Factura, motivo : String) : void
+  + descartarBorrador(factura : Factura) : void
+}
+class ServicioAprobaciones <<Invoker>> {
+  + solicitar(tipo : TipoSolicitud, solicitante : UsuarioOperativo, importe : Decimal, operacion : OperacionAprobable) : SolicitudAprobacion
+  + resolver(solicitud : SolicitudAprobacion, aprobador : Administrador, aprobada : boolean) : void
+}
+class SolicitudAprobacion {
+  - tipo : TipoSolicitud
+  - importe : Decimal
+  - estado : EstadoSolicitud
+  + aprobar(aprobador : Administrador, comentario : String) : void
+  + rechazar(aprobador : Administrador, comentario : String) : void
+}
+interface OperacionAprobable <<Command>> {
+  + ejecutar() : void
+  + descartar() : void
+  + describir() : String
+}
+class EmitirFacturaPuntual <<ConcreteCommand>> {
+  - factura : FacturaPuntual
+}
+class EmitirRectificativa <<ConcreteCommand>> {
+  - rectificativa : FacturaRectificativa
+}
+class DeclararIncobrable <<ConcreteCommand>> {
+  - factura : Factura
+  - motivo : String
+}
+class AplicarCambioTarifa <<ConcreteCommand>> {
+  - revision : RevisionTarifa
+}
+class AplicarExcepcion <<ConcreteCommand>> {
+  - excepcion : ExcepcionComercial
+}
+class RevisionTarifa <<Receiver>> {
+  + aplicar(fechaEfecto : Date) : void
+}
+class ExcepcionComercial <<Receiver>> {
+  + activar() : void
+}
+
+ServicioFacturacion ..> EmitirRectificativa : crea
+ServicioFacturacion --> ServicioAprobaciones : solicitar(...)
+ServicioAprobaciones "1" -- "0..*" SolicitudAprobacion : gestiona
+SolicitudAprobacion "1" *-- "1" OperacionAprobable : operacion
+EmitirFacturaPuntual ..|> OperacionAprobable
+EmitirRectificativa ..|> OperacionAprobable
+DeclararIncobrable ..|> OperacionAprobable
+AplicarCambioTarifa ..|> OperacionAprobable
+AplicarExcepcion ..|> OperacionAprobable
+EmitirFacturaPuntual --> ServicioFacturacion
+EmitirRectificativa --> ServicioFacturacion
+DeclararIncobrable --> ServicioFacturacion
+AplicarCambioTarifa --> RevisionTarifa
+AplicarExcepcion --> ExcepcionComercial
+
+note bottom of OperacionAprobable
+  ejecutar(): lo que se hace al aprobar.
+  descartar(): lo que se hace al rechazar
+  (p. ej. el borrador vuelve a editarse
+  o la rectificativa se anula).
+  Tipos de RB-13 -> operación:
+  DESCUENTO, IMPORTE_ALTO, CAMBIO_IMPORTE -> EmitirFacturaPuntual
+  RECTIFICATIVA -> EmitirRectificativa
+  INCOBRABLE -> DeclararIncobrable
+  CAMBIO_TARIFA -> AplicarCambioTarifa
+  EXCEPCION -> AplicarExcepcion
+end note
+@enduml

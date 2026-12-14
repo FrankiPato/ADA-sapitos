@@ -1,0 +1,58 @@
+@startuml navegacion_general
+' Navegación general: acceso, menú principal y permisos por rol
+title Navegación general (acceso y menú principal)
+skinparam state {
+  BackgroundColor #F5F7FA
+  BorderColor #4B5563
+  FontSize 12
+}
+hide empty description
+
+state "UI-01: Inicio de sesión" as Login
+state "UI-02: Recuperar contraseña" as Recuperar
+state "UI-03: Pantalla de trabajo" as Trabajo
+state "Menú lateral y barra superior\n(presentes en todas las pantallas internas)" as Menu {
+  state "UI-04: Listado de clientes" as Clientes
+  state "UI-11: Listado de facturas" as Facturas
+  state "UI-16: Pagos pendientes" as Pagos
+  state "UI-17: Incidencias" as Incidencias
+  state "UI-19: Aprobaciones" as Aprobaciones
+  state "UI-21: Dashboard e informes" as Dashboard
+  state "UI-20: Revisión de tarifas" as Tarifas
+  state "UI-22: Usuarios" as Usuarios
+  state "UI-23: Configuración" as Config
+  state "UI-24: Auditoría y estado" as Auditoria
+}
+
+[*] --> Login
+Login --> Login : Entrar [email fuera del dominio,\ncredenciales incorrectas,\ncuenta bloqueada o desactivada]\n/ mostrar mensaje
+Login --> Recuperar : He olvidado mi contraseña
+Recuperar --> Login : Volver / contraseña guardada
+Recuperar --> Recuperar : Enlace caducado o fallo de envío\n/ pedir enlace nuevo
+Login --> Trabajo : Entrar [credenciales correctas]
+
+Trabajo --> Menu : Opción del menú
+Menu --> Trabajo : Pantalla de trabajo
+Trabajo --> Pagos : Resolver pago sin asociar\no con diferencia
+Trabajo --> Facturas : Abrir factura vencida,\npróxima a vencer o con envío fallido
+Trabajo --> Aprobaciones : Ver solicitud
+Trabajo --> Trabajo : Marcar notificación\nleída o resuelta
+
+Menu --> Login : Cerrar sesión /\ninactividad (FR-04)
+
+note right of Dashboard
+  Solo Administrador y Superadministrador.
+  Un usuario operativo no ve estas opciones;
+  si escribe la dirección, se deniega el acceso.
+end note
+note right of Config
+  Solo Superadministrador
+  (también UI-24).
+end note
+
+note bottom of Menu
+  Búsqueda global (barra superior, CU-24): desde cualquier pantalla
+  lleva a UI-05 (ficha de cliente) o UI-14 (detalle de factura).
+  Sin permiso sobre el resultado -> acceso denegado.
+end note
+@enduml

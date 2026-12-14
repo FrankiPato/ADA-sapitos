@@ -1,0 +1,548 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Bocetos · Turbine · Sapitos</title><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,Arial,sans-serif;font-size:13px;color:#1d2330;background:#cfd3da;padding:24px}
+.screen{width:1280px;height:800px;background:#fff;position:relative;overflow:hidden;margin:0 0 40px;border:1px solid #9aa1ad}
+.screen.mobile{width:360px;height:740px}
+.label{font:600 12px Inter;color:#555;margin:0 0 6px}
+/* barra superior */
+.top{height:52px;background:#26303d;color:#fff;display:flex;align-items:center;padding:0 16px;gap:16px}
+.logo{font-weight:700;letter-spacing:.5px;width:184px}
+.logo small{font-weight:400;opacity:.75;margin-left:4px}
+.search{flex:1;max-width:520px;background:#fff;color:#6b7280;border-radius:6px;padding:8px 12px;font-size:13px}
+.top .sp{flex:1}
+.bell{position:relative;font-size:18px}
+.bell b{position:absolute;top:-6px;right:-10px;background:#c62828;color:#fff;font-size:10px;border-radius:9px;padding:1px 5px}
+.user{background:#3a4657;border-radius:6px;padding:6px 10px;font-size:12px}
+/* menu lateral */
+.body{display:flex;height:748px}
+.side{width:200px;background:#f2f4f7;border-right:1px solid #dde1e7;padding:12px 8px;flex-shrink:0}
+.side .grp{font-size:10px;font-weight:700;color:#7a828f;text-transform:uppercase;margin:14px 8px 4px}
+.side a{display:block;padding:7px 10px;border-radius:5px;color:#1d2330;text-decoration:none}
+.side a.on{background:#dbe6f6;color:#174a8b;font-weight:600}
+.side a .n{float:right;background:#c62828;color:#fff;border-radius:9px;font-size:10px;padding:1px 6px}
+.main{flex:1;padding:18px 24px;overflow:hidden;position:relative}
+.crumb{font-size:11px;color:#6b7280;margin-bottom:4px}
+.head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.head h1{font-size:20px;font-weight:700}
+.head .acts{margin-left:auto;display:flex;gap:8px}
+.btn{display:inline-block;border:1px solid #9aa1ad;background:#fff;border-radius:5px;padding:7px 12px;font-size:12px;font-weight:600;color:#1d2330;white-space:nowrap}
+.btn.p{background:#1f4e8c;border-color:#1f4e8c;color:#fff}
+.btn.d{border-color:#b3261e;color:#b3261e}
+.btn.dis{opacity:.45}
+.btn.s{padding:4px 8px;font-size:11px}
+.lnk{color:#1f4e8c;text-decoration:underline}
+.card{border:1px solid #dde1e7;border-radius:8px;padding:12px 14px;background:#fff}
+.card h3{font-size:13px;font-weight:700;margin-bottom:8px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}.g4{grid-template-columns:repeat(4,1fr)}.g5{grid-template-columns:repeat(5,1fr)}
+.tile{border:1px solid #dde1e7;border-radius:8px;padding:10px 12px}
+.tile .v{font-size:24px;font-weight:700}
+.tile .t{font-size:11px;color:#4b5563}
+.tile.w{border-left:4px solid #e0a100}.tile.r{border-left:4px solid #c62828}.tile.b{border-left:4px solid #1f4e8c}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;font-weight:600;color:#4b5563;background:#f5f6f8;border-bottom:1px solid #dde1e7;padding:6px 8px}
+td{border-bottom:1px solid #eceef2;padding:6px 8px;vertical-align:middle}
+td.n,th.n{text-align:right}
+tr.sel td{background:#eef4fc}
+tr.bad td{background:#fdecea}
+tr.warn td{background:#fff6e0}
+.bdg{display:inline-block;border-radius:10px;padding:2px 8px;font-size:11px;font-weight:600;border:1px solid}
+.ok{background:#e6f4ea;color:#1e6b34;border-color:#9fd3ae}
+.wa{background:#fff4d6;color:#7a5600;border-color:#f0cf7a}
+.er{background:#fdecea;color:#9b1c1c;border-color:#f2a7a0}
+.in{background:#e8f0fb;color:#174a8b;border-color:#a9c4ea}
+.ne{background:#f0f1f3;color:#4b5563;border-color:#cfd3da}
+.f{margin-bottom:10px}
+.f label{display:block;font-size:11px;font-weight:600;color:#374151;margin-bottom:3px}
+.f label i{color:#b3261e;font-style:normal}
+.inp{border:1px solid #9aa1ad;border-radius:5px;padding:7px 9px;min-height:31px;color:#1d2330;background:#fff}
+.inp.e{border-color:#b3261e;border-width:2px}
+.inp.ph{color:#9aa1ad}
+.inp.sel:after{content:"▾";float:right;color:#6b7280}
+.err{color:#b3261e;font-size:11px;margin-top:3px}
+.hint{color:#6b7280;font-size:11px;margin-top:3px}
+.al{border-radius:6px;padding:9px 12px;font-size:12px;margin-bottom:10px;border:1px solid}
+.al.er{border-left:4px solid #b3261e}.al.wa{border-left:4px solid #e0a100}.al.in{border-left:4px solid #1f4e8c}.al.ok{border-left:4px solid #1e6b34}
+.tabs{display:flex;gap:2px;border-bottom:1px solid #dde1e7;margin-bottom:12px}
+.tabs span{padding:7px 12px;color:#4b5563}
+.tabs span.on{border-bottom:3px solid #1f4e8c;color:#174a8b;font-weight:600}
+.row{display:flex;gap:10px;align-items:center}
+.sp1{flex:1}
+.mut{color:#6b7280}
+.sm{font-size:11px}
+.b{font-weight:700}
+.chk:before{content:"☐ ";}
+.chk.on:before{content:"☑ ";}
+.rad:before{content:"○ ";}
+.rad.on:before{content:"◉ ";}
+.ov{position:absolute;inset:0;background:rgba(20,26,36,.45);display:flex;align-items:center;justify-content:center}
+.dlg{background:#fff;border-radius:10px;width:560px;padding:18px 20px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.dlg h2{font-size:16px;margin-bottom:10px}
+.dlg .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.foot{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.steps{display:flex;gap:0;margin-bottom:14px}
+.steps span{flex:1;text-align:center;padding:7px;border-bottom:3px solid #dde1e7;color:#6b7280;font-size:12px}
+.steps span.done{border-color:#9fd3ae;color:#1e6b34}
+.steps span.on{border-color:#1f4e8c;color:#174a8b;font-weight:700}
+.pag{display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:#6b7280}
+.note{position:absolute;left:210px;bottom:6px;font-size:10px;color:#8a919c}
+.toast{position:absolute;top:62px;right:20px;background:#1e6b34;color:#fff;padding:9px 14px;border-radius:6px;font-size:12px}
+.bar{height:120px;display:flex;align-items:flex-end;gap:14px;padding:6px 4px;border-bottom:1px solid #cfd3da}
+.bar div{flex:1;display:flex;gap:3px;align-items:flex-end;height:100%}
+.bar i{display:block;flex:1;background:#1f4e8c}
+.bar i.c{background:#7aa6dd}.bar i.v{background:#c62828}
+.pdf{border:1px solid #cfd3da;background:#fafafa;padding:14px;font-size:11px;height:100%}
+.mtop{height:48px;background:#26303d;color:#fff;display:flex;align-items:center;padding:0 12px;gap:10px}
+.ham{font-size:18px}
+div[style*="grid-template-columns"]{align-items:start}
+</style></head><body>
+<h1 style="font-size:18px;margin-bottom:6px">Bocetos de la interfaz · Turbine · Equipo Sapitos</h1><p style="margin-bottom:20px">Datos ficticios (NFR-29). Cada pantalla se exporta a PNG con <code>exportar_bocetos.py</code>.</p>
+<div class="label">UI-01 — Inicio de sesión</div><section class="screen" id="UI-01">
+<div style="display:flex;height:100%;background:#f2f4f7;align-items:center;justify-content:center;gap:40px">
+ <div class="card" style="width:380px;padding:26px 28px">
+  <div class="b" style="font-size:22px;margin-bottom:2px">TURBINE</div><div class="mut" style="margin-bottom:18px">Facturación y cobros</div>
+  <div class="f"><label>Email corporativo <i>*</i></label><div class="inp ">lucia.romero@turbine.es</div></div>
+  <div class="f"><label>Contraseña <i>*</i></label><div class="inp ">••••••••••</div></div>
+  <div class="btn p" style="width:100%;text-align:center;padding:10px">Entrar</div>
+  <div style="margin-top:12px;text-align:center"><span class="lnk">He olvidado mi contraseña</span></div>
+ </div>
+ <div style="width:420px">
+  <div class="label">Mensajes que puede mostrar la pantalla (encima del botón Entrar)</div>
+  <div class="al er er">⚠ Solo se admiten cuentas corporativas de Turbine (@turbine.es).</div>
+  <div class="al er er">⚠ El email o la contraseña no son correctos. Vuelve a intentarlo.</div>
+  <div class="al er er">⚠ Por seguridad, el acceso a esta cuenta está bloqueado temporalmente tras varios intentos fallidos. Inténtalo más tarde.</div>
+  <div class="al er er">⚠ Esta cuenta está desactivada. Contacta con un administrador.</div>
+  <div class="al in in">ℹ Tu sesión se cerró por inactividad. Vuelve a entrar.</div>
+ </div>
+</div><div class="note">UI-01 · boceto</div></section>
+<div class="label">UI-02 — Recuperar contraseña</div><section class="screen" id="UI-02">
+<div style="display:flex;height:100%;background:#f2f4f7;align-items:center;justify-content:center;gap:30px">
+ <div class="card" style="width:360px;padding:22px 24px">
+  <div class="mut sm">Paso 1 · Pedir el enlace</div><h3 style="font-size:16px;margin:4px 0 12px">Recuperar contraseña</h3>
+  <div class="f"><label>Email corporativo <i>*</i></label><div class="inp ">lucia.romero@turbine.es</div></div>
+  <div class="row"><span class="lnk">Volver al inicio de sesión</span><span class="sp1"></span><span class="btn p">Enviar enlace</span></div>
+  <div class="al ok ok" style="margin-top:14px">✓ Si el email corresponde a una cuenta activa, recibirás un enlace para crear una contraseña nueva. El enlace caduca pasado un tiempo.</div>
+  <div class="al er er">⚠ No se ha podido enviar el enlace. Inténtalo de nuevo en unos minutos.</div>
+ </div>
+ <div class="card" style="width:360px;padding:22px 24px">
+  <div class="mut sm">Paso 2 · Desde el enlace recibido</div><h3 style="font-size:16px;margin:4px 0 12px">Nueva contraseña</h3>
+  <div class="f"><label>Nueva contraseña <i>*</i></label><div class="inp ">••••••••••••</div></div>
+  <div class="f"><label>Repite la contraseña <i>*</i></label><div class="inp ">••••••••••••</div></div>
+  <div class="row"><span class="sp1"></span><span class="btn p">Guardar contraseña</span></div>
+  <div class="al er er" style="margin-top:14px">⚠ Este enlace ha caducado. <span class="lnk">Pedir un enlace nuevo</span></div>
+ </div>
+</div><div class="note">UI-02 · boceto</div></section>
+<div class="label">UI-03 — Pantalla de trabajo diario</div><section class="screen" id="UI-03"><div class="top"><div class="logo">TURBINE<small>Facturación</small></div>
+<div class="search">🔍 Buscar cliente, NIF, contacto, email o nº de factura…</div><div class="sp"></div>
+<div class="bell">🔔<b>4</b></div><div class="user">Lucía Romero · Usuario operativo ▾</div></div><div class="body"><div class="side"><a class="on">Pantalla de trabajo<span class=n>5</span></a><a class="">Clientes</a><a class="">Facturas</a><a class="">Pagos pendientes<span class=n>2</span></a><a class="">Incidencias</a><a class="">Aprobaciones</a></div><div class="main"><div class="crumb">Hoy, jueves 10/12/2026 · Clientes asignados: 38</div><div class="head"><h1>Pantalla de trabajo</h1><div class="acts"></div></div>
+<div class="grid g5" style="margin-bottom:14px">
+ <div class="tile w"><div class="v">4</div><div class="t">Facturas que vencen en los próximos 3 días</div></div>
+ <div class="tile r"><div class="v">3</div><div class="t">Facturas vencidas</div></div>
+ <div class="tile b"><div class="v">2</div><div class="t">Pagos pendientes de asociar</div></div>
+ <div class="tile r"><div class="v">1</div><div class="t">Envíos fallidos</div></div>
+ <div class="tile b"><div class="v">1</div><div class="t">Mis solicitudes pendientes de aprobación</div></div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 330px;gap:14px">
+<div class="card"><h3>Para resolver hoy</h3>
+<table><tr><th>Tipo</th><th>Cliente</th><th>Factura</th><th>Detalle</th><th class="n">Importe</th><th></th></tr>
+<tr><td><span class="bdg er">Envío fallido</span></td><td>Talleres Norte S.L.</td><td>F-2026-000412</td><td>Email rebotado: facturacion@talleresnorte.es</td><td class="n">107,69 €</td><td><span class="btn s">Resolver</span></td></tr>
+<tr><td><span class="bdg in">Pago sin asociar</span></td><td>—</td><td>—</td><td>Stripe pi_7Hq… sin referencia</td><td class="n">143,99 €</td><td><span class="btn s">Resolver</span></td></tr>
+<tr><td><span class="bdg wa">Diferencia de importe</span></td><td>Grupo Alba Logística S.A.</td><td>F-2026-000398</td><td>Pagado 100,00 € de 107,69 €</td><td class="n">7,69 €</td><td><span class="btn s">Resolver</span></td></tr>
+<tr><td><span class="bdg er">Vencida</span></td><td>Panadería Sol S.L.</td><td>F-2026-000377</td><td>Vencida hace 9 días · 2 recordatorios enviados</td><td class="n">107,69 €</td><td><span class="btn s">Abrir</span></td></tr>
+<tr><td><span class="bdg wa">Vence pronto</span></td><td>Brightwave Ltd</td><td>F-2026-000420</td><td>Vence el 12/12/2026</td><td class="n">143,99 €</td><td><span class="btn s">Abrir</span></td></tr>
+<tr><td><span class="bdg ne">Aprobación</span></td><td>Talleres Norte S.L.</td><td>— (borrador)</td><td>Factura puntual pendiente de aprobación</td><td class="n">2.819,30 €</td><td><span class="btn s">Ver</span></td></tr>
+</table>
+<div class="pag"><span>6 de 11 elementos · ordenados por urgencia</span><span class="lnk">Ver todos</span></div></div>
+<div class="card"><div class="row" style="margin-bottom:8px"><h3 style="margin:0">Notificaciones</h3><span class="sp1"></span><span class="lnk sm">Marcar todas como leídas</span></div>
+<div style="border-bottom:1px solid #eceef2;padding:7px 0"><b>Pago recibido</b> · Grupo Alba · F-2026-000401<div class="row sm mut">hace 1 h<span class="sp1"></span><span class="lnk">Leída</span>&nbsp;<span class="lnk">Resuelta</span></div></div>
+<div style="border-bottom:1px solid #eceef2;padding:7px 0"><b>Aprobación resuelta</b> · Descuento Brightwave aprobado por J. Ortega<div class="row sm mut">hace 3 h<span class="sp1"></span><span class="lnk">Leída</span>&nbsp;<span class="lnk">Resuelta</span></div></div>
+<div style="border-bottom:1px solid #eceef2;padding:7px 0"><b>Revisión de disputa</b> · F-2026-000350 · hoy es la fecha de revisión<div class="row sm mut">hoy<span class="sp1"></span><span class="lnk">Leída</span>&nbsp;<span class="lnk">Resuelta</span></div></div>
+<div style="padding:7px 0;color:#6b7280"><b>Factura vencida</b> · Panadería Sol · F-2026-000377 <span class="sm">(leída)</span></div>
+</div></div></div></div><div class="note">UI-03 · boceto</div></section>
+<div class="label">UI-04 — Listado y búsqueda de clientes</div><section class="screen" id="UI-04"><div class="top"><div class="logo">TURBINE<small>Facturación</small></div>
+<div class="search">🔍 Buscar cliente, NIF, contacto, email o nº de factura…</div><div class="sp"></div>
+<div class="bell">🔔<b>4</b></div><div class="user">Lucía Romero · Usuario operativo ▾</div></div><div class="body"><div class="side"><a class="">Pantalla de trabajo<span class=n>5</span></a><a class="on">Clientes</a><a class="">Facturas</a><a class="">Pagos pendientes<span class=n>2</span></a><a class="">Incidencias</a><a class="">Aprobaciones</a></div><div class="main"><div class="head"><h1>Clientes</h1><div class="acts"><span class="btn">Importar CSV</span><span class="btn p">+ Nuevo cliente</span></div></div>
+<div class="row" style="margin-bottom:12px">
+<div class="inp" style="width:300px">🔍 Filtrar por nombre, razón social o NIF</div>
+<div class="inp sel" style="width:150px">País: Todos</div><div class="inp sel" style="width:150px">Sector: Todos</div><div class="inp sel" style="width:170px">Estado: Todos</div>
+<span class="lnk sm">Limpiar filtros</span></div>
+<table><tr><th>Nombre comercial</th><th>Razón social</th><th>Id. fiscal</th><th>País</th><th>Sector</th><th>Responsable</th><th>Estado</th><th class="n">Pendiente de cobro</th></tr><tr><td><b>Talleres Norte S.L.</b></td><td>Talleres Norte S.L.</td><td>B12345678</td><td>España</td><td>Industria</td><td>L. Romero</td><td><span class="bdg ok">Activo</span></td><td class="n">107,69 €</td></tr><tr><td><b>Grupo Alba</b></td><td>Grupo Alba Logística S.A.</td><td>A87654321</td><td>España</td><td>Logística</td><td>L. Romero</td><td><span class="bdg ok">Activo</span></td><td class="n">7,69 €</td></tr><tr><td><b>Brightwave</b></td><td>Brightwave Ltd</td><td>GB123456789</td><td>Reino Unido</td><td>Software</td><td>L. Romero</td><td><span class="bdg ok">Activo</span></td><td class="n">143,99 €</td></tr><tr><td><b>Panadería Sol</b></td><td>Panadería Sol S.L.</td><td>B11223344</td><td>España</td><td>Alimentación</td><td>L. Romero</td><td><span class="bdg wa">Pausado</span></td><td class="n">107,69 €</td></tr><tr><td><b>Clínica Dental Mar</b></td><td>Clínica Dental Mar S.L.P.</td><td>B99887766</td><td>España</td><td>Salud</td><td>L. Romero</td><td><span class="bdg in">Pendiente de activación</span></td><td class="n">0,00 €</td></tr><tr><td><b>Hotel Ría</b></td><td>Hoteles Ría S.A.</td><td>A55667788</td><td>España</td><td>Hostelería</td><td>L. Romero</td><td><span class="bdg er">Baja solicitada</span></td><td class="n">0,00 €</td></tr><tr><td><b>Arquitectura Lienzo</b></td><td>Lienzo Arquitectos S.L.</td><td>B44556677</td><td>España</td><td>Servicios</td><td>L. Romero</td><td><span class="bdg ne">Inactivo</span></td><td class="n">0,00 €</td></tr></table>
+<div class="pag"><span>1–7 de 38 clientes asignados</span><span>‹ Anterior · 1 2 3 4 5 6 · Siguiente ›</span></div>
+<div class="al in in" style="margin-top:16px;width:520px">ℹ Ningún cliente coincide con el filtro. <span class="lnk">Limpiar filtros</span> &nbsp;<span class="mut">(se muestra en lugar de la tabla cuando no hay resultados)</span></div></div></div><div class="note">UI-04 · boceto</div></section>
+<div class="label">UI-05 — Ficha de cliente</div><section class="screen" id="UI-05"><div class="top"><div class="logo">TURBINE<small>Facturación</small></div>
+<div class="search">🔍 Buscar cliente, NIF, contacto, email o nº de factura…</div><div class="sp"></div>
+<div class="bell">🔔<b>4</b></div><div class="user">Lucía Romero · Usuario operativo ▾</div></div><div class="body"><div class="side"><a class="">Pantalla de trabajo<span class=n>5</span></a><a class="on">Clientes</a><a class="">Facturas</a><a class="">Pagos pendientes<span class=n>2</span></a><a class="">Incidencias</a><a class="">Aprobaciones</a></div><div class="main"><div class="crumb">Clientes › Talleres Norte S.L.</div><div class="head"><h1>Talleres Norte S.L.</h1><span class="bdg ok">Activo</span><div class="acts"><span class="btn">Editar</span><span class="btn">Abrir incidencia</span><span class="btn p">+ Factura puntual</span><span class="btn">Más ▾</span></div></div>
+<div class="grid g3" style="margin-bottom:12px">
+<div class="tile b"><div class="t">Total facturado</div><div class="v">1.292,28 €</div></div>
+<div class="tile b"><div class="t">Total cobrado</div><div class="v">1.184,59 €</div></div>
+<div class="tile r"><div class="t">Pendiente de cobro</div><div class="v">107,69 €</div><div class="t">1 factura con envío fallido</div></div></div>
+<div class="tabs"><span class="on">Resumen</span><span>Contactos (2)</span><span>Suscripción</span><span>Facturas (12)</span><span>Pagos (11)</span><span>Incidencias (0)</span><span>Historial</span></div>
+<div class="grid g3">
+<div class="card"><h3>Datos fiscales</h3><table>
+<tr><td class="mut">Razón social</td><td>Talleres Norte S.L.</td></tr><tr><td class="mut">Id. fiscal</td><td>B12345678</td></tr>
+<tr><td class="mut">Dirección</td><td>C/ Mayor 12, 33001 Oviedo</td></tr><tr><td class="mut">País · Moneda</td><td>España · EUR</td></tr>
+<tr><td class="mut">Sector</td><td>Industria</td></tr><tr><td class="mut">Responsable</td><td>Lucía Romero</td></tr></table></div>
+<div class="card"><h3>Suscripción</h3><table>
+<tr><td class="mut">Estado</td><td><span class="bdg ok">Activa</span></td></tr><tr><td class="mut">Tarifa mensual</td><td>89,00 € + IVA (rango 2)</td></tr>
+<tr><td class="mut">Desde</td><td>15/01/2026</td></tr><tr><td class="mut">Plazo de pago</td><td>5 días naturales (general)</td></tr>
+<tr><td class="mut">Excepciones</td><td>Ninguna</td></tr></table>
+<div class="row" style="margin-top:8px"><span class="btn s">Pausar suscripción</span><span class="btn s">Excepción comercial</span><span class="btn s d">Solicitar baja</span></div></div>
+<div class="card"><h3>Contactos</h3>
+<div style="padding:5px 0;border-bottom:1px solid #eceef2"><b>Ana Pérez</b> · Facturación <span class="bdg ok">Activo</span><div class="sm mut">facturacion@talleresnorte.es · ES · WhatsApp ✓</div><div class="err">⚠ El último envío a este email rebotó</div></div>
+<div style="padding:5px 0"><b>Luis Gómez</b> · Impagos <span class="bdg ok">Activo</span><div class="sm mut">luis@talleresnorte.es · ES · WhatsApp ✗</div></div></div>
+</div>
+<div class="card" style="margin-top:12px"><h3>Últimas facturas</h3><table><tr><th>Número</th><th>Tipo</th><th>Emisión</th><th>Vencimiento</th><th>Estado</th><th class="n">Total</th></tr>
+<tr><td>F-2026-000412</td><td>Recurrente</td><td>01/12/2026</td><td>06/12/2026</td><td><span class="bdg er">Envío fallido</span></td><td class="n">107,69 €</td></tr>
+<tr><td>F-2026-000371</td><td>Recurrente</td><td>01/11/2026</td><td>06/11/2026</td><td><span class="bdg ok">Pagada</span></td><td class="n">107,69 €</td></tr></table></div></div></div><div class="note">UI-05 · boceto</div></section>
+<div class="label">UI-06 — Alta y edición de cliente</div><section class="screen" id="UI-06"><div class="top"><div class="logo">TURBINE<small>Facturación</small></div>
+<div class="search">🔍 Buscar cliente, NIF, contacto, email o nº de factura…</div><div class="sp"></div>
+<div class="bell">🔔<b>4</b></div><div class="user">Lucía Romero · Usuario operativo ▾</div></div><div class="body"><div class="side"><a class="">Pantalla de trabajo<span class=n>5</span></a><a class="on">Clientes</a><a class="">Facturas</a><a class="">Pagos pendientes<span class=n>2</span></a><a class="">Incidencias</a><a class="">Aprobaciones</a></div><div class="main"><div class="crumb">Clientes › Nuevo cliente</div><div class="head"><h1>Nuevo cliente</h1><div class="acts"></div></div>
+<div class="al er er">⚠ Ya existe un cliente activo con el identificador fiscal B12345678: <b>Talleres Norte S.L.</b> &nbsp;<span class="lnk">Abrir su ficha</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+<div class="card"><h3>Datos de la empresa</h3>
+<div class="grid g2" style="gap:0 12px">
+<div class="f"><label>Nombre comercial <i>*</i></label><div class="inp ">Talleres Norte</div></div><div class="f"><label>Razón social <i>*</i></label><div class="inp ">Talleres Norte S.L.</div></div>
+<div class="f"><label>Identificador fiscal <i>*</i></label><div class="inp e">B12345678</div><div class="err">⚠ Ya existe un cliente con este identificador fiscal</div></div><div class="f"><label>País <i>*</i></label><div class="inp  sel">España</div></div>
+<div class="f"><label>Dirección fiscal <i>*</i></label><div class="inp e"></div><div class="err">⚠ Falta la dirección fiscal</div></div><div class="f"><label>Moneda <i>*</i></label><div class="inp  sel">EUR</div></div>
+<div class="f"><label>Sector</label><div class="inp  sel">Industria</div></div><div class="f"><label>Responsable interno <i>*</i></label><div class="inp  sel">Lucía Romero</div></div>
+</div></div>
+<div class="card"><h3>Personas de contacto</h3>
+<div class="row" style="margin-bottom:8px"><span class="btn s">+ Nuevo contacto</span><span class="btn s">🔍 Añadir contacto existente</span></div>
+<table><tr><th>Nombre</th><th>Función</th><th>Email / teléfono</th><th>Idioma</th><th>WhatsApp</th><th></th></tr>
+<tr><td>Ana Pérez</td><td>Facturación</td><td>facturacion@talleresnorte.es<br>+34 600 000 001</td><td>ES</td><td><span class="chk on">Sí</span></td><td><span class="lnk sm">Inactivar</span></td></tr>
+<tr><td>Luis Gómez</td><td>Impagos</td><td>luis@talleresnorte.es</td><td>ES</td><td><span class="chk">No</span></td><td><span class="lnk sm">Inactivar</span></td></tr></table>
+<div class="hint" style="margin-top:8px">Debe haber al menos un contacto de facturación activo para poder emitir facturas (RB-01). El consentimiento de WhatsApp lo marca el usuario.</div>
+</div></div>
+<div class="foot" style="position:absolute;right:24px;bottom:18px"><span class="btn">Cancelar</span><span class="btn p">Guardar cliente</span></div></div></div><div class="note">UI-06 · boceto</div></section>
+<div class="label">UI-07 — Importar clientes desde CSV</div><section class="screen" id="UI-07"><div class="top"><div class="logo">TURBINE<small>Facturación</small></div>
+<div class="search">🔍 Buscar cliente, NIF, contacto, email o nº de factura…</div><div class="sp"></div>
+<div class="bell">🔔<b>4</b></div><div class="user">Lucía Romero · Usuario operativo ▾</div></div><div class="body"><div class="side"><a class="">Pantalla de trabajo<span class=n>5</span></a><a class="on">Clientes</a><a class="">Facturas</a><a class="">Pagos pendientes<span class=n>2</span></a><a class="">Incidencias</a><a class="">Aprobaciones</a></div><div class="main"><div class="crumb">Clientes › Importar</div><div class="head"><h1>Importar clientes desde CSV</h1><div class="acts"></div></div>
+<div class="steps"><span class="done">1. Fichero ✓</span><span class="done">2. Columnas ✓</span><span class="on">3. Vista previa</span><span>4. Resumen</span></div>
+<div class="grid g4" style="margin-bottom:12px">
+<div class="tile b"><div class="t">Filas leídas</div><div class="v">45</div></div><div class="tile" style="border-left:4px solid #1e6b34"><div class="t">Válidas (se importarán)</div><div class="v">41</div></div>
+<div class="tile r"><div class="t">Con errores</div><div class="v">3</div></div><div class="tile w"><div class="t">Id. fiscal duplicado</div><div class="v">1</div></div></div>
+<div class="row" style="margin-bottom:6px"><b>clientes_noviembre.csv</b><span class="sp1"></span><span class="inp sel" style="width:200px">Mostrar: Todas las filas</span></div>
+<table><tr><th>Fila</th><th>Nombre comercial</th><th>Id. fiscal</th><th>País</th><th>Email facturación</th><th>Resultado</th></tr>
+<tr><td>2</td><td>Ferretería Luz</td><td>B10101010</td><td>España</td><td>admin@ferrelux.es</td><td><span class="bdg ok">Válida</span></td></tr>
+<tr class="bad"><td>3</td><td>Óptica Visión</td><td>—</td><td>España</td><td>info@opticavision.es</td><td><span class="bdg er">Error</span> Falta el identificador fiscal</td></tr>
+<tr class="warn"><td>4</td><td>Talleres Norte</td><td>B12345678</td><td>España</td><td>facturacion@talleresnorte.es</td><td><span class="bdg wa">Duplicada</span> Ya existe Talleres Norte S.L.</td></tr>
+<tr class="bad"><td>5</td><td>Northwind GmbH</td><td>DE811111111</td><td>Alemania</td><td>billing@northwind</td><td><span class="bdg er">Error</span> Email no válido</td></tr>
+<tr><td>6</td><td>Café Plaza</td><td>B20202020</td><td>España</td><td>cafe@plaza.es</td><td><span class="bdg ok">Válida</span></td></tr></table>
+<div class="pag"><span>Filas 1–5 de 45</span><span>‹ 1 2 … 9 ›</span></div>
+<div class="al in in" style="margin-top:10px">ℹ Solo se importarán las filas válidas. Las filas con errores o duplicadas aparecerán en el resumen con su motivo para que puedas corregirlas.</div>
+<div class="foot" style="position:absolute;right:24px;bottom:18px"><span class="btn">‹ Volver a columnas</span><span class="btn">Cancelar importación</span><span class="btn p">Importar 41 filas válidas</span></div></div></div><div class="note">UI-07 · boceto</div></section>
+<div class="label">UI-08 — Alta de suscripción</div><section class="screen" id="UI-08"><div class="top"><div class="logo">TURBINE<small>Facturación</small></div>
+<div class="search">🔍 Buscar cliente, NIF, contacto, email o nº de factura…</div><div class="sp"></div>
+<div class="bell">🔔<b>4</b></div><div class="user">Lucía Romero · Usuario operativo ▾</div></div><div class="body"><div class="side"><a class="">Pantalla de trabajo<span class=n>5</span></a><a class="on">Clientes</a><a class="">Facturas</a><a class="">Pagos pendientes<span class=n>2</span></a><a class="">Incidencias</a><a class="">Aprobaciones</a></div><div class="main"><div class="crumb">Clientes › Clínica Dental Mar S.L.P. › Suscripción</div><div class="head"><h1>Nueva suscripción</h1><span class="bdg in">Pendiente de activación</span><div class="acts"></div></div>
+<div style="display:grid;grid-template-columns:1fr 360px;gap:16px">
+<div class="card"><h3>Condiciones</h3>
+<div class="grid g2" style="gap:0 12px">
+<div class="f"><label>Fecha de inicio <i>*</i></label><div class="inp ">18/12/2026</div></div><div class="f"><label>Rango de tarifa <i>*</i></label><div class="inp  sel">Rango 2 · 89,00 €/mes</div><div class="hint">Según la facturación anual del cliente (RB-02).</div></div>
+</div>
+<div class="f"><label>Condiciones de pago <i>*</i></label><div class="row"><span class="rad">General: 5 días naturales</span><span class="rad on">Pactadas con el cliente:</span><div class="inp" style="width:70px">30</div><span>días</span></div><div class="hint">Las condiciones pactadas se aplican a este cliente por encima de las generales.</div></div>
+<div class="f"><label>Excepción comercial (opcional)</label><div class="row"><div class="inp sel" style="width:220px">Ninguna</div><span class="hint">Descuento temporal, meses gratuitos o precio pactado. Requiere aprobación.</span></div></div>
+<div class="al in in">ℹ La fecha de inicio es futura. El cliente quedará <b>pendiente de activación</b> hasta el 18/12/2026 y no se generará ninguna factura antes de esa fecha.</div>
+<div class="al ok ok">✓ El cliente tiene todos los datos fiscales obligatorios.</div>
+</div>
+<div class="card" style="background:#f7f9fc"><h3>Importe del primer mes (prorrateo)</h3>
+<table><tr><td class="mut">Tarifa mensual</td><td class="n">89,00 €</td></tr>
+<tr><td class="mut">Días facturados (del 18 al 31, incluido el 18)</td><td class="n">14 de 31</td></tr>
+<tr><td class="mut">89,00 € × 14 / 31</td><td class="n b">40,19 €</td></tr>
+<tr><td class="mut">IVA 21 %</td><td class="n">8,44 €</td></tr>
+<tr><td class="b">Total factura proporcional</td><td class="n b">48,63 €</td></tr></table>
+<div class="hint" style="margin-top:8px">Se emitirá el 18/12/2026. Desde el 1/01/2027 se emitirá la factura mensual completa el día 1.</div></div>
+</div>
+<div class="al er er" style="margin-top:12px;width:760px">⚠ No se puede activar la suscripción: al cliente le faltan <b>dirección fiscal</b> e <b>identificador fiscal</b>. <span class="lnk">Completar datos del cliente</span> <span class="mut">(se muestra en lugar del mensaje verde)</span></div>
+<div class="foot" style="position:absolute;right:24px;bottom:18px"><span class="btn">Cancelar</span><span class="btn p">Confirmar alta</span></div></div></div><div class="note">UI-08 · boceto</div></section>
+<div class="label">UI-09 — Pausar suscripción (diálogo)</div><section class="screen" id="UI-09"><div class="top"><div class="logo">TURBINE<small>Facturación</small></div>
+<div class="search">🔍 Buscar cliente, NIF, contacto, email o nº de factura…</div><div class="sp"></div>
+<div class="bell">🔔<b>4</b></div><div class="user">Lucía Romero · Usuario operativo ▾</div></div><div class="body"><div class="side"><a class="">Pantalla de trabajo<span class=n>5</span></a><a class="on">Clientes</a><a class="">Facturas</a><a class="">Pagos pendientes<span class=n>2</span></a><a class="">Incidencias</a><a class="">Aprobaciones</a></div><div class="main"><div class="crumb">Clientes › Talleres Norte S.L.</div><div class="head"><h1>Talleres Norte S.L.</h1><span class="bdg ok">Activo</span><div class="acts"><span class="btn">Editar</span><span class="btn">Abrir incidencia</span><span class="btn p">+ Factura puntual</span><span class="btn">Más ▾</span></div></div>
+<div class="grid g3" style="margin-bottom:12px">
+<div class="tile b"><div class="t">Total facturado</div><div class="v">1.292,28 €</div></div>
+<div class="tile b"><div class="t">Total cobrado</div><div class="v">1.184,59 €</div></div>
+<div class="tile r"><div class="t">Pendiente de cobro</div><div class="v">107,69 €</div><div class="t">1 factura con envío fallido</div></div></div>
+<div class="tabs"><span class="on">Resumen</span><span>Contactos (2)</span><span>Suscripción</span><span>Facturas (12)</span><span>Pagos (11)</span><span>Incidencias (0)</span><span>Historial</span></div>
+<div class="grid g3">
+<div class="card"><h3>Datos fiscales</h3><table>
+<tr><td class="mut">Razón social</td><td>Talleres Norte S.L.</td></tr><tr><td class="mut">Id. fiscal</td><td>B12345678</td></tr>
+<tr><td class="mut">Dirección</td><td>C/ Mayor 12, 33001 Oviedo</td></tr><tr><td class="mut">País · Moneda</td><td>España · EUR</td></tr>
+<tr><td class="mut">Sector</td><td>Industria</td></tr><tr><td class="mut">Responsable</td><td>Lucía Romero</td></tr></table></div>
+<div class="card"><h3>Suscripción</h3><table>
+<tr><td class="mut">Estado</td><td><span class="bdg ok">Activa</span></td></tr><tr><td class="mut">Tarifa mensual</td><td>89,00 € + IVA (rango 2)</td></tr>
+<tr><td class="mut">Desde</td><td>15/01/2026</td></tr><tr><td class="mut">Plazo de pago</td><td>5 días naturales (general)</td></tr>
+<tr><td class="mut">Excepciones</td><td>Ninguna</td></tr></table>
+<div class="row" style="margin-top:8px"><span class="btn s">Pausar suscripción</span><span class="btn s">Excepción comercial</span><span class="btn s d">Solicitar baja</span></div></div>
+<div class="card"><h3>Contactos</h3>
+<div style="padding:5px 0;border-bottom:1px solid #eceef2"><b>Ana Pérez</b> · Facturación <span class="bdg ok">Activo</span><div class="sm mut">facturacion@talleresnorte.es · ES · WhatsApp ✓</div><div class="err">⚠ El último envío a este email rebotó</div></div>
+<div style="padding:5px 0"><b>Luis Gómez</b> · Impagos <span class="bdg ok">Activo</span><div class="sm mut">luis@talleresnorte.es · ES · WhatsApp ✗</div></div></div>
+</div>
+<div class="card" style="margin-top:12px"><h3>Últimas facturas</h3><table><tr><th>Número</th><th>Tipo</th><th>Emisión</th><th>Vencimiento</th><th>Estado</th><th class="n">Total</th></tr>
+<tr><td>F-2026-000412</td><td>Recurrente</td><td>01/12/2026</td><td>06/12/2026</td><td><span class="bdg er">Envío fallido</span></td><td class="n">107,69 €</td></tr>
+<tr><td>F-2026-000371</td><td>Recurrente</td><td>01/11/2026</td><td>06/11/2026</td><td><span class="bdg ok">Pagada</span></td><td class="n">107,69 €</td></tr></table></div></div></div><div class="ov"><div class="dlg"><h2>Pausar suscripción · Talleres Norte S.L.</h2>
+<div class="f"><label>Motivo <i>*</i></label><div class="inp ">Cierre por reforma del local</div></div>
+<div class="grid g2" style="gap:0 12px"><div class="f"><label>Inicio de la pausa <i>*</i></label><div class="inp ">01/01/2027</div></div><div class="f"><label>Reactivación prevista <i>*</i></label><div class="inp ">01/03/2027</div></div></div>
+<div class="al in in">ℹ Durante la pausa no se generan facturas nuevas. Las facturas ya emitidas siguen su proceso de cobro. El día de la reactivación prevista se avisará a Lucía Romero para que la confirme.</div>
+<div class="foot"><span class="btn">Cancelar</span><span class="btn p">Pausar suscripción</span></div></div></div><div class="note">UI-09 · boceto</div></section>
+<div class="label">UI-10 — Baja de cliente (diálogo)</div><section class="screen" id="UI-10"><div class="top"><div class="logo">TURBINE<small>Facturación</small></div>
+<div class="search">🔍 Buscar cliente, NIF, contacto, email o nº de factura…</div><div class="sp"></div>
+<div class="bell">🔔<b>4</b></div><div class="user">Lucía Romero · Usuario operativo ▾</div></div><div class="body"><div class="side"><a class="">Pantalla de trabajo<span class=n>5</span></a><a class="on">Clientes</a><a class="">Facturas</a><a class="">Pagos pendientes<span class=n>2</span></a><a class="">Incidencias</a><a class="">Aprobaciones</a></div><div class="main"><div class="crumb">Clientes › Talleres Norte S.L.</div><div class="head"><h1>Talleres Norte S.L.</h1><span class="bdg ok">Activo</span><div class="acts"><span class="btn">Editar</span><span class="btn">Abrir incidencia</span><span class="btn p">+ Factura puntual</span><span class="btn">Más ▾</span></div></div>
+<div class="grid g3" style="margin-bottom:12px">
+<div class="tile b"><div class="t">Total facturado</div><div class="v">1.292,28 €</div></div>
+<div class="tile b"><div class="t">Total cobrado</div><div class="v">1.184,59 €</div></div>
+<div class="tile r"><div class="t">Pendiente de cobro</div><div class="v">107,69 €</div><div class="t">1 factura con envío fallido</div></div></div>
+<div class="tabs"><span class="on">Resumen</span><span>Contactos (2)</span><span>Suscripción</span><span>Facturas (12)</span><span>Pagos (11)</span><span>Incidencias (0)</span><span>Historial</span></div>
+<div class="grid g3">
+<div class="card"><h3>Datos fiscales</h3><table>
+<tr><td class="mut">Razón social</td><td>Talleres Norte S.L.</td></tr><tr><td class="mut">Id. fiscal</td><td>B12345678</td></tr>
+<tr><td class="mut">Dirección</td><td>C/ Mayor 12, 33001 Oviedo</td></tr><tr><td class="mut">País · Moneda</td><td>España · EUR</td></tr>
+<tr><td class="mut">Sector</td><td>Industria</td></tr><tr><td class="mut">Responsable</td><td>Lucía Romero</td></tr></table></div>
+<div class="card"><h3>Suscripción</h3><table>
+<tr><td class="mut">Estado</td><td><span class="bdg ok">Activa</span></td></tr><tr><td class="mut">Tarifa mensual</td><td>89,00 € + IVA (rango 2)</td></tr>
+<tr><td class="mut">Desde</td><td>15/01/2026</td></tr><tr><td class="mut">Plazo de pago</td><td>5 días naturales (general)</td></tr>
+<tr><td class="mut">Excepciones</td><td>Ninguna</td></tr></table>
+<div class="row" style="margin-top:8px"><span class="btn s">Pausar suscripción</span><span class="btn s">Excepción comercial</span><span class="btn s d">Solicitar baja</span></div></div>
+<div class="card"><h3>Contactos</h3>
+<div style="padding:5px 0;border-bottom:1px solid #eceef2"><b>Ana Pérez</b> · Facturación <span class="bdg ok">Activo</span><div class="sm mut">facturacion@talleresnorte.es · ES · WhatsApp ✓</div><div class="err">⚠ El último envío a este email rebotó</div></div>
+<div style="padding:5px 0"><b>Luis Gómez</b> · Impagos <span class="bdg ok">Activo</span><div class="sm mut">luis@talleresnorte.es · ES · WhatsApp ✗</div></div></div>
+</div>
+<div class="card" style="margin-top:12px"><h3>Últimas facturas</h3><table><tr><th>Número</th><th>Tipo</th><th>Emisión</th><th>Vencimiento</th><th>Estado</th><th class="n">Total</th></tr>
+<tr><td>F-2026-000412</td><td>Recurrente</td><td>01/12/2026</td><td>06/12/2026</td><td><span class="bdg er">Envío fallido</span></td><td class="n">107,69 €</td></tr>
+<tr><td>F-2026-000371</td><td>Recurrente</td><td>01/11/2026</td><td>06/11/2026</td><td><span class="bdg ok">Pagada</span></td><td class="n">107,69 €</td></tr></table></div></div></div><div class="ov"><div class="dlg" style="width:620px"><h2>Solicitar baja · Talleres Norte S.L.</h2>
+<div class="grid g2" style="gap:0 12px"><div class="f"><label>Fecha efectiva de la baja <i>*</i></label><div class="inp ">31/12/2026</div></div><div class="f"><label>Origen <i>*</i></label><div class="inp  sel">Manual (registrada por el usuario)</div></div></div>
+<div class="al wa wa"><b>El cliente tiene 1 factura pendiente de cobro (107,69 €).</b><br>La baja se registrará igualmente. Esta factura se seguirá reclamando con sus recordatorios hasta que se pague.</div>
+<div class="card" style="background:#f7f9fc"><h3>Qué va a pasar</h3>
+<div class="sm">• Hasta el 31/12/2026 el cliente queda en estado <b>Baja solicitada</b>.<br>• Desde esa fecha se cierra la suscripción y no se generan más facturas recurrentes.<br>• La ficha, los contactos y el historial se conservan. No se borra ningún dato.<br>• Si vuelve, se podrá reactivar desde su misma ficha.</div></div>
+<div class="foot"><span class="btn">Cancelar</span><span class="btn d" style="background:#b3261e;color:#fff">Confirmar baja</span></div></div></div><div class="note">UI-10 · boceto</div></section>
+<div class="label">UI-11 — Listado de facturas</div><section class="screen" id="UI-11"><div class="top"><div class="logo">TURBINE<small>Facturación</small></div>
+<div class="search">🔍 Buscar cliente, NIF, contacto, email o nº de factura…</div><div class="sp"></div>
+<div class="bell">🔔<b>4</b></div><div class="user">Lucía Romero · Usuario operativo ▾</div></div><div class="body"><div class="side"><a class="">Pantalla de trabajo<span class=n>5</span></a><a class="">Clientes</a><a class="on">Facturas</a><a class="">Pagos pendientes<span class=n>2</span></a><a class="">Incidencias</a><a class="">Aprobaciones</a></div><div class="main"><div class="head"><h1>Facturas</h1><div class="acts"><span class="btn">Exportar CSV</span><span class="btn p">+ Factura puntual</span></div></div>
+<div class="row" style="margin-bottom:12px"><div class="inp" style="width:240px">🔍 Nº de factura o cliente</div>
+<div class="inp sel" style="width:170px">Estado: Todos</div><div class="inp sel" style="width:170px">Tipo: Todos</div><div class="inp sel" style="width:170px">Cliente: Todos</div><div class="inp" style="width:210px">📅 01/10/2026 – 31/12/2026</div></div>
+<table><tr><th>Número</th><th>Cliente</th><th>Tipo</th><th>Emisión</th><th>Vencimiento</th><th>Estado</th><th class="n">Total</th></tr><tr><td><b>F-2026-000420</b></td><td>Brightwave Ltd</td><td>Puntual</td><td>07/12/2026</td><td>12/12/2026</td><td><span class="bdg in">Enviada</span></td><td class="n">143,99 €</td></tr><tr><td><b>F-2026-000412</b></td><td>Talleres Norte S.L.</td><td>Recurrente</td><td>01/12/2026</td><td>06/12/2026</td><td><span class="bdg er">Envío fallido</span></td><td class="n">107,69 €</td></tr><tr><td><b>F-2026-000401</b></td><td>Grupo Alba Logística S.A.</td><td>Recurrente</td><td>01/12/2026</td><td>06/12/2026</td><td><span class="bdg ok">Pagada</span></td><td class="n">107,69 €</td></tr><tr><td><b>F-2026-000398</b></td><td>Grupo Alba Logística S.A.</td><td>Puntual</td><td>28/11/2026</td><td>03/12/2026</td><td><span class="bdg wa">Diferencia de importe</span></td><td class="n">107,69 €</td></tr><tr><td><b>F-2026-000377</b></td><td>Panadería Sol S.L.</td><td>Recurrente</td><td>01/11/2026</td><td>01/12/2026</td><td><span class="bdg er">Vencida</span></td><td class="n">107,69 €</td></tr><tr><td><b>F-2026-000350</b></td><td>Hoteles Ría S.A.</td><td>Puntual</td><td>20/10/2026</td><td>25/10/2026</td><td><span class="bdg wa">En disputa</span></td><td class="n">605,00 €</td></tr><tr><td><b>R-2026-000004</b></td><td>Grupo Alba Logística S.A.</td><td>Rectificativa</td><td>15/11/2026</td><td>20/11/2026</td><td><span class="bdg ok">Pagada</span></td><td class="n">96,80 €</td></tr><tr><td><b>— (borrador)</b></td><td>Talleres Norte S.L.</td><td>Puntual</td><td>—</td><td>—</td><td><span class="bdg in">Pendiente de aprobación</span></td><td class="n">2.819,30 €</td></tr><tr><td><b>— (borrador)</b></td><td>Brightwave Ltd</td><td>Puntual</td><td>—</td><td>—</td><td><span class="bdg ne">Borrador</span></td><td class="n">3.025,00 €</td></tr></table>
+<div class="pag"><span>1–9 de 214 facturas</span><span>‹ Anterior · 1 2 3 … 24 · Siguiente ›</span></div></div></div><div class="note">UI-11 · boceto</div></section>
+<div class="label">UI-12 — Editor de factura puntual</div><section class="screen" id="UI-12"><div class="top"><div class="logo">TURBINE<small>Facturación</small></div>
+<div class="search">🔍 Buscar cliente, NIF, contacto, email o nº de factura…</div><div class="sp"></div>
+<div class="bell">🔔<b>4</b></div><div class="user">Lucía Romero · Usuario operativo ▾</div></div><div class="body"><div class="side"><a class="">Pantalla de trabajo<span class=n>5</span></a><a class="">Clientes</a><a class="on">Facturas</a><a class="">Pagos pendientes<span class=n>2</span></a><a class="">Incidencias</a><a class="">Aprobaciones</a></div><div class="main"><div class="crumb">Facturas › Talleres Norte S.L. › Nueva factura puntual</div><div class="head"><h1>Factura puntual (borrador)</h1><span class="bdg ne">Borrador</span><div class="acts"></div></div>
+<div class="row" style="margin-bottom:12px"><div style="width:280px"><div class="f"><label>Cliente <i>*</i></label><div class="inp  sel">Talleres Norte S.L. (B12345678)</div></div></div><div style="width:200px"><div class="f"><label>Serie <i>*</i></label><div class="inp  sel">B · Puntuales</div></div></div><div class="sp1"></div></div>
+<table><tr><th style="width:280px">Concepto</th><th class="n">Cantidad</th><th class="n">Precio</th><th class="n">Descuento</th><th>Impuesto</th><th class="n">Importe</th><th></th></tr>
+<tr><td><div class="inp sel">Instalación de equipo (catálogo)</div></td><td><div class="inp" style="text-align:right">1</div></td><td><div class="inp" style="text-align:right">1.800,00 €</div></td><td><div class="inp" style="text-align:right">0 %</div></td><td><div class="inp sel">IVA 21 %</div></td><td class="n">1.800,00 €</td><td>🗑</td></tr>
+<tr><td><div class="inp">Formación al personal (4 h)</div></td><td><div class="inp e" style="text-align:right">-4</div><div class="err">⚠ La cantidad debe ser mayor que 0</div></td><td><div class="inp" style="text-align:right">65,00 €</div></td><td><div class="inp" style="text-align:right">0 %</div></td><td><div class="inp sel">IVA 21 %</div></td><td class="n">—</td><td>🗑</td></tr>
+<tr><td><div class="inp sel">Consultoría (catálogo)</div></td><td><div class="inp" style="text-align:right">2</div></td><td><div class="inp" style="text-align:right">150,00 €</div></td><td><div class="inp" style="text-align:right">10 %</div></td><td><div class="inp sel">IVA 21 %</div></td><td class="n">270,00 €</td><td>🗑</td></tr></table>
+<div class="row" style="margin-top:8px"><span class="btn s">+ Añadir línea</span><span class="btn s">+ Concepto del catálogo</span><span class="sp1"></span></div>
+<div style="display:flex;gap:16px;margin-top:12px">
+<div class="al wa wa" style="flex:1;height:fit-content">⚠ Esta factura necesitará aprobación antes de emitirse: tiene un descuento y su importe supera 2.000,00 €.<br><span class="sm">Línea 2: corrige la cantidad para poder continuar.</span></div>
+<div class="card" style="width:300px"><table><tr><td class="mut">Base imponible</td><td class="n">2.070,00 €</td></tr><tr><td class="mut">IVA 21 %</td><td class="n">434,70 €</td></tr><tr><td class="b">Total</td><td class="n b">2.504,70 €</td></tr></table><div class="hint">Cada línea se redondea al céntimo (RB-16).</div></div></div>
+<div class="foot" style="position:absolute;right:24px;bottom:18px"><span class="btn d">Eliminar borrador</span><span class="btn">Guardar borrador</span><span class="btn p dis">Revisar y emitir ›</span></div></div></div><div class="note">UI-12 · boceto</div></section>
+<div class="label">UI-13 — Vista previa y emisión</div><section class="screen" id="UI-13"><div class="top"><div class="logo">TURBINE<small>Facturación</small></div>
+<div class="search">🔍 Buscar cliente, NIF, contacto, email o nº de factura…</div><div class="sp"></div>
+<div class="bell">🔔<b>4</b></div><div class="user">Lucía Romero · Usuario operativo ▾</div></div><div class="body"><div class="side"><a class="">Pantalla de trabajo<span class=n>5</span></a><a class="">Clientes</a><a class="on">Facturas</a><a class="">Pagos pendientes<span class=n>2</span></a><a class="">Incidencias</a><a class="">Aprobaciones</a></div><div class="main"><div class="crumb">Facturas › Borrador de Talleres Norte S.L.</div><div class="head"><h1>Vista previa antes de emitir</h1><span class="bdg ne">Borrador</span><div class="acts"></div></div>
+<div style="display:grid;grid-template-columns:1fr 380px;gap:16px;height:600px">
+<div class="pdf"><div class="row"><b style="font-size:16px">TURBINE</b><span class="sp1"></span><div style="text-align:right"><b>FACTURA</b><br>Nº: <i>se asignará al emitir</i><br>Fecha: al emitir</div></div>
+<div class="grid g2" style="margin:14px 0"><div><b>Emisor</b><br>Turbine Software S.L.<br>B00000000 · Madrid</div><div><b>Cliente</b><br>Talleres Norte S.L.<br>B12345678<br>C/ Mayor 12, 33001 Oviedo</div></div>
+<table><tr><th>Concepto</th><th class="n">Cant.</th><th class="n">Precio</th><th class="n">Dto.</th><th class="n">Importe</th></tr>
+<tr><td>Instalación de equipo</td><td class="n">1</td><td class="n">1.800,00</td><td class="n">0 %</td><td class="n">1.800,00</td></tr>
+<tr><td>Formación al personal (4 h)</td><td class="n">4</td><td class="n">65,00</td><td class="n">0 %</td><td class="n">260,00</td></tr>
+<tr><td>Consultoría</td><td class="n">2</td><td class="n">150,00</td><td class="n">10 %</td><td class="n">270,00</td></tr></table>
+<div style="text-align:right;margin-top:10px">Base 2.330,00 € · IVA 21 % 489,30 € · <b>Total 2.819,30 €</b></div>
+<div class="mut" style="margin-top:20px">Vencimiento: 5 días naturales desde la emisión · Soporte: soporte@turbine.es · +34 900 000 000</div></div>
+<div><div class="card" style="margin-bottom:12px"><h3>Comprobaciones</h3>
+<div class="sm" style="line-height:1.9">✓ Datos fiscales del cliente completos<br>✓ Contacto de facturación activo (Ana Pérez)<br>⚠ Necesita aprobación: descuento e importe &gt; 2.000,00 €</div></div>
+<div class="card"><h3>Solicitar aprobación</h3><div class="f"><label>Motivo para el aprobador <i>*</i></label><div class="inp ">Instalación y formación pactadas con el cliente; 10 % de descuento en consultoría</div></div>
+<div class="hint">Importe inferior a 10.000 €: puede aprobarla cualquier administrador.</div></div>
+<div class="al in in" style="margin-top:12px">ℹ Al enviarla, la factura queda <b>Pendiente de aprobación</b>. Cuando se apruebe recibirás un aviso y podrás <b>emitirla</b> desde esta pantalla: se le asignará número, se generará el PDF y se enviará al cliente. Si se rechaza, vuelve a borrador con el comentario del aprobador.</div>
+<div class="al er er">⚠ (si faltara un dato) No se puede emitir: falta el identificador fiscal del cliente. La factura sigue en borrador.</div></div></div>
+<div class="foot" style="position:absolute;right:24px;bottom:18px"><span class="btn">‹ Volver a editar</span><span class="btn p">Enviar a aprobación</span></div></div></div><div class="note">UI-13 · boceto</div></section>
+<div class="label">UI-14 — Detalle de factura</div><section class="screen" id="UI-14"><div class="top"><div class="logo">TURBINE<small>Facturación</small></div>
+<div class="search">🔍 Buscar cliente, NIF, contacto, email o nº de factura…</div><div class="sp"></div>
+<div class="bell">🔔<b>4</b></div><div class="user">Lucía Romero · Usuario operativo ▾</div></div><div class="body"><div class="side"><a class="">Pantalla de trabajo<span class=n>5</span></a><a class="">Clientes</a><a class="on">Facturas</a><a class="">Pagos pendientes<span class=n>2</span></a><a class="">Incidencias</a><a class="">Aprobaciones</a></div><div class="main"><div class="crumb">Facturas › F-2026-000412</div><div class="head"><h1>Factura F-2026-000412</h1><span class="bdg er">Envío fallido</span><div class="acts"><span class="btn">Descargar PDF</span><span class="btn">Abrir incidencia</span><span class="btn">Marcar en disputa</span><span class="btn">Aplazamiento</span><span class="btn">Rectificar</span><span class="btn">Más ▾</span></div></div>
+<div class="grid g4" style="margin-bottom:12px">
+<div class="tile"><div class="t">Cliente</div><div class="b">Talleres Norte S.L.</div></div><div class="tile"><div class="t">Tipo · Serie</div><div class="b">Recurrente · A</div></div>
+<div class="tile"><div class="t">Emisión · Vencimiento</div><div class="b">01/12/2026 · 06/12/2026</div></div><div class="tile r"><div class="t">Total · Pendiente</div><div class="b">107,69 € · 107,69 €</div></div></div>
+<div class="tabs"><span class="on">Envíos y recordatorios</span><span>Líneas</span><span>Pagos</span><span>Incidencias</span><span>Historial</span></div>
+<div class="al er er">⚠ El email a facturacion@talleresnorte.es rebotó el 01/12/2026. La factura no se considera notificada. Corrige el contacto y reenvíala: se mantiene el mismo número.</div>
+<table><tr><th>Fecha</th><th>Tipo</th><th>Canal</th><th>Destinatario</th><th>Resultado</th><th>Motivo</th></tr>
+<tr><td>01/12/2026 08:02</td><td>Factura</td><td>Email</td><td>facturacion@talleresnorte.es</td><td><span class="bdg er">Fallido</span></td><td>Buzón inexistente (rebote)</td></tr>
+<tr><td>01/12/2026 08:02</td><td>Factura</td><td>WhatsApp</td><td>+34 600 000 001</td><td><span class="bdg ok">Entregado</span></td><td>—</td></tr>
+<tr><td>04/12/2026 08:00</td><td>Recordatorio día 3</td><td>WhatsApp</td><td>+34 600 000 001</td><td><span class="bdg ok">Entregado</span></td><td>—</td></tr>
+<tr><td>06/12/2026 08:00</td><td>Recordatorio vencimiento</td><td>WhatsApp</td><td>+34 600 000 001</td><td><span class="bdg ok">Entregado</span></td><td>—</td></tr>
+<tr><td>09/12/2026 08:00</td><td>Recordatorio periódico</td><td>WhatsApp</td><td>+34 600 000 001</td><td><span class="bdg ok">Entregado</span></td><td>—</td></tr></table>
+<div class="row" style="margin-top:10px"><span class="btn">Corregir contacto</span><span class="btn p">Reenviar factura</span><span class="sp1"></span><span class="mut sm">Próximo recordatorio: 12/12/2026 · cada 3 días hasta que se pague</span></div>
+<div class="card" style="margin-top:14px;width:640px"><h3>Acciones según el estado</h3><div class="sm mut">Borrador: Editar · Eliminar · Revisar y emitir &nbsp;|&nbsp; Emitida sin pagar: Rectificar · Disputa · Aplazamiento · Incidencia · Declarar incobrable (solo administrador) &nbsp;|&nbsp; Pagada: Ver pago · Rectificar. Una factura emitida nunca se edita: el botón "Editar" no aparece.</div></div></div></div><div class="note">UI-14 · boceto</div></section>
+<div class="label">UI-15 — Factura rectificativa</div><section class="screen" id="UI-15"><div class="top"><div class="logo">TURBINE<small>Facturación</small></div>
+<div class="search">🔍 Buscar cliente, NIF, contacto, email o nº de factura…</div><div class="sp"></div>
+<div class="bell">🔔<b>4</b></div><div class="user">Lucía Romero · Usuario operativo ▾</div></div><div class="body"><div class="side"><a class="">Pantalla de trabajo<span class=n>5</span></a><a class="">Clientes</a><a class="on">Facturas</a><a class="">Pagos pendientes<span class=n>2</span></a><a class="">Incidencias</a><a class="">Aprobaciones</a></div><div class="main"><div class="crumb">Facturas › F-2026-000398 › Rectificar</div><div class="head"><h1>Rectificar factura F-2026-000398</h1><div class="acts"></div></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+<div class="card" style="background:#f7f9fc"><h3>Factura original (no se modifica)</h3><table>
+<tr><th>Concepto</th><th class="n">Cant.</th><th class="n">Precio</th><th class="n">Importe</th></tr>
+<tr><td>Soporte técnico extra</td><td class="n">2</td><td class="n">44,50</td><td class="n">89,00</td></tr></table>
+<div style="text-align:right;margin-top:6px">Base 89,00 € · IVA 18,69 € · <b>Total 107,69 €</b></div>
+<div class="sm mut" style="margin-top:6px">Cobrado: 100,00 € · Estado: <span class="bdg wa">Diferencia de importe</span></div></div>
+<div class="card"><h3>Factura rectificativa</h3>
+<div class="f"><label>Tipo de rectificación <i>*</i></label><div class="row"><span class="rad on">Parcial (corregir datos o importes)</span><span class="rad">Total (anula la factura)</span></div></div>
+<div class="f"><label>Motivo <i>*</i></label><div class="inp ">Se facturaron 2 horas, el servicio fue de 1,5 horas</div></div>
+<table><tr><th>Concepto</th><th class="n">Cant.</th><th class="n">Precio</th><th class="n">Importe</th></tr>
+<tr><td>Soporte técnico extra</td><td class="n"><div class="inp" style="text-align:right">1,5</div></td><td class="n">44,50</td><td class="n">66,75</td></tr></table>
+<div style="text-align:right;margin-top:6px">Base 66,75 € · IVA 14,02 € · <b>Total 80,77 €</b></div></div></div>
+<div class="card" style="margin-top:12px"><h3>Cómo queda el saldo cuando se apruebe</h3>
+<div class="sm">La original pasa a <b>Rectificada</b> y deja de reclamarse. Los 100,00 € ya cobrados se aplican a la rectificativa (80,77 €). Resultado: <b>19,23 € a favor del cliente</b>, que queda pendiente de revisión.</div></div>
+<div class="al in in" style="margin-top:12px">ℹ Las rectificativas siempre necesitan aprobación. Mientras tanto, la factura original no cambia.</div>
+<div class="foot" style="position:absolute;right:24px;bottom:18px"><span class="btn">Cancelar</span><span class="btn p">Enviar a aprobación</span></div></div></div><div class="note">UI-15 · boceto</div></section>
+<div class="label">UI-16 — Pagos pendientes de asociar</div><section class="screen" id="UI-16"><div class="top"><div class="logo">TURBINE<small>Facturación</small></div>
+<div class="search">🔍 Buscar cliente, NIF, contacto, email o nº de factura…</div><div class="sp"></div>
+<div class="bell">🔔<b>4</b></div><div class="user">Lucía Romero · Usuario operativo ▾</div></div><div class="body"><div class="side"><a class="">Pantalla de trabajo<span class=n>5</span></a><a class="">Clientes</a><a class="">Facturas</a><a class="on">Pagos pendientes<span class=n>2</span></a><a class="">Incidencias</a><a class="">Aprobaciones</a></div><div class="main"><div class="crumb">Pagos pendientes de asociar y diferencias de importe</div><div class="head"><h1>Pagos pendientes</h1><div class="acts"></div></div>
+<div style="display:grid;grid-template-columns:430px 1fr;gap:16px">
+<div><table><tr><th>Fecha</th><th>Referencia</th><th class="n">Importe</th><th>Estado</th></tr>
+<tr class="sel"><td>09/12/2026</td><td>pi_7Hq… (sin ref.)</td><td class="n">143,99 €</td><td><span class="bdg in">Pendiente de asociar</span></td></tr>
+<tr><td>08/12/2026</td><td>F-2026-000398</td><td class="n">100,00 €</td><td><span class="bdg wa">Con diferencia</span></td></tr></table>
+<div class="card" style="margin-top:14px"><h3>Asociaciones recientes</h3><table>
+<tr><td>F-2026-000401 ← pi_5Kd…</td><td class="n">107,69 €</td><td><span class="lnk sm">Deshacer</span></td></tr>
+<tr><td>F-2026-000389 ← pi_2Ab…</td><td class="n">143,99 €</td><td><span class="lnk sm">Deshacer</span></td></tr></table>
+<div class="hint">Deshacer pide un motivo y no borra nada: queda registrado quién y por qué.</div></div></div>
+<div class="card"><h3>Pago pi_7Hq… · 143,99 € · recibido el 09/12/2026</h3>
+<div class="sm mut" style="margin-bottom:8px">Ordenante: BRIGHTWAVE LTD · Concepto: "December invoice" · Sin referencia de factura</div>
+<b class="sm">Facturas candidatas</b>
+<table><tr><th></th><th>Factura</th><th>Cliente</th><th>Vencimiento</th><th class="n">Pendiente</th><th>Coincidencia</th></tr>
+<tr class="sel"><td><span class="rad on"></span></td><td>F-2026-000420</td><td>Brightwave Ltd</td><td>12/12/2026</td><td class="n">143,99 €</td><td>Importe y cliente</td></tr>
+<tr><td><span class="rad"></span></td><td>F-2026-000362</td><td>Brightwave Ltd</td><td>06/11/2026</td><td class="n">143,99 €</td><td>Importe y cliente</td></tr></table>
+<div style="margin-top:10px"><div class="f"><label>Motivo de la asociación <i>*</i></label><div class="inp ">El cliente confirma por email que es el pago de diciembre</div></div></div>
+<div class="al in in">ℹ Al asociar, la factura pasa a Pagada si el pago cubre todo el pendiente. Si no lo cubre, queda con diferencia de importe.</div>
+<div class="foot"><span class="btn">Dejar pendiente</span><span class="btn p">Asociar a F-2026-000420</span></div></div></div></div></div><div class="note">UI-16 · boceto</div></section>
+<div class="label">UI-17 — Incidencias, disputas y aplazamientos</div><section class="screen" id="UI-17"><div class="top"><div class="logo">TURBINE<small>Facturación</small></div>
+<div class="search">🔍 Buscar cliente, NIF, contacto, email o nº de factura…</div><div class="sp"></div>
+<div class="bell">🔔<b>4</b></div><div class="user">Lucía Romero · Usuario operativo ▾</div></div><div class="body"><div class="side"><a class="">Pantalla de trabajo<span class=n>5</span></a><a class="">Clientes</a><a class="">Facturas</a><a class="">Pagos pendientes<span class=n>2</span></a><a class="on">Incidencias</a><a class="">Aprobaciones</a></div><div class="main"><div class="crumb">Incidencias › #58</div><div class="head"><h1>Incidencia #58 · Disputa</h1><span class="bdg wa">Abierta</span><div class="acts"><span class="btn">Reasignar</span><span class="btn p">Cerrar incidencia</span></div></div>
+<div style="display:grid;grid-template-columns:1fr 380px;gap:16px">
+<div><div class="card" style="margin-bottom:12px"><table>
+<tr><td class="mut">Cliente · Factura</td><td>Hoteles Ría S.A. · F-2026-000350 (<span class="bdg wa">En disputa</span>)</td></tr>
+<tr><td class="mut">Tipo</td><td>Disputa · "Cliente reclama importe"</td></tr><tr><td class="mut">Responsable</td><td>Lucía Romero</td></tr>
+<tr><td class="mut">Recordatorios</td><td>⏸ Pausados desde 22/10/2026 · revisión el 10/12/2026</td></tr></table></div>
+<div class="card"><h3>Comentarios internos</h3>
+<div style="padding:6px 0;border-bottom:1px solid #eceef2"><b>L. Romero</b> <span class="mut sm">22/10/2026</span><br>El cliente dice que la formación fue de 3 horas y no de 5.</div>
+<div style="padding:6px 0;border-bottom:1px solid #eceef2"><b>J. Ortega</b> <span class="mut sm">25/10/2026</span><br>Confirmado con el técnico: fueron 3 h. Hay que rectificar.</div>
+<div class="inp ph" style="margin-top:8px;min-height:50px">Escribe un comentario…</div><div class="foot"><span class="btn s p">Añadir comentario</span></div></div></div>
+<div class="card"><h3>Cerrar incidencia</h3>
+<div class="f"><label>Resolución <i>*</i></label><div class="inp ">Se emite rectificativa con 3 horas de formación</div></div>
+<div class="f"><label>Al cerrar</label><div class="chk on">Reanudar los recordatorios de la factura</div></div>
+<div class="err" style="margin-bottom:8px">⚠ Falta la resolución (se muestra si se intenta cerrar sin ella)</div>
+<div class="foot"><span class="btn">Cancelar</span><span class="btn p">Cerrar incidencia</span></div></div></div>
+<div class="label" style="margin-top:14px">Diálogo "Aplazamiento" (desde la ficha del cliente o la factura)</div>
+<div class="card" style="width:760px"><div class="grid g3" style="gap:0 12px"><div class="f"><label>Facturas afectadas <i>*</i></label><div class="inp  sel">F-2026-000377 (Panadería Sol S.L.)</div></div><div class="f"><label>Motivo <i>*</i></label><div class="inp ">Aplazamiento pactado por teléfono</div></div><div class="f"><label>Reanudar recordatorios el <i>*</i></label><div class="inp ">15/01/2027</div></div></div>
+<div class="hint">Las facturas siguen como no cobradas. Al llegar la fecha se reanudan los recordatorios y se avisa al responsable.</div></div></div></div><div class="note">UI-17 · boceto</div></section>
+<div class="label">UI-18 — Declarar factura incobrable (diálogo)</div><section class="screen" id="UI-18"><div class="top"><div class="logo">TURBINE<small>Facturación</small></div>
+<div class="search">🔍 Buscar cliente, NIF, contacto, email o nº de factura…</div><div class="sp"></div>
+<div class="bell">🔔<b>4</b></div><div class="user">Javier Ortega · Administrador ▾</div></div><div class="body"><div class="side"><a class="">Pantalla de trabajo<span class=n>5</span></a><a class="">Clientes</a><a class="on">Facturas</a><a class="">Pagos pendientes<span class=n>2</span></a><a class="">Incidencias</a><a class="">Aprobaciones</a><div class="grp">Administración</div><a class="">Dashboard e informes</a><a class="">Revisión de tarifas</a><a class="">Usuarios</a></div><div class="main"><div class="crumb">Facturas › F-2026-000377</div><div class="head"><h1>Factura F-2026-000377</h1><span class="bdg er">Vencida</span><div class="acts"><span class="btn">Descargar PDF</span><span class="btn">Abrir incidencia</span><span class="btn">Rectificar</span><span class="btn">Más ▾</span></div></div>
+<div class="grid g4" style="margin-bottom:12px"><div class="tile"><div class="t">Cliente</div><div class="b">Panadería Sol S.L.</div></div><div class="tile"><div class="t">Tipo · Serie</div><div class="b">Recurrente · A</div></div>
+<div class="tile"><div class="t">Emisión · Vencimiento</div><div class="b">01/11/2026 · 01/12/2026</div></div><div class="tile r"><div class="t">Total · Pendiente</div><div class="b">107,69 € · 107,69 €</div></div></div>
+<div class="tabs"><span class="on">Envíos y recordatorios</span><span>Líneas</span><span>Pagos</span><span>Incidencias</span><span>Historial</span></div></div></div><div class="ov"><div class="dlg"><h2>Declarar incobrable · F-2026-000377</h2>
+<div class="sm" style="margin-bottom:10px">Panadería Sol S.L. · Pendiente: 107,69 € · Vencida desde 01/12/2026</div>
+<div class="f"><label>Motivo <i>*</i></label><div class="inp e"></div><div class="err">⚠ Indica el motivo para poder enviar la solicitud</div></div>
+<div class="al wa wa">La factura <b>no</b> se marcará como pagada. Quedará como <b>Incobrable</b> y se detendrán sus recordatorios cuando se apruebe. Hasta entonces sigue su cobro normal.</div>
+<div class="foot"><span class="btn">Cancelar</span><span class="btn p dis">Enviar a aprobación</span></div></div></div><div class="note">UI-18 · boceto</div></section>
+<div class="label">UI-19 — Bandeja de aprobaciones</div><section class="screen" id="UI-19"><div class="top"><div class="logo">TURBINE<small>Facturación</small></div>
+<div class="search">🔍 Buscar cliente, NIF, contacto, email o nº de factura…</div><div class="sp"></div>
+<div class="bell">🔔<b>4</b></div><div class="user">Javier Ortega · Administrador ▾</div></div><div class="body"><div class="side"><a class="">Pantalla de trabajo<span class=n>5</span></a><a class="">Clientes</a><a class="">Facturas</a><a class="">Pagos pendientes<span class=n>2</span></a><a class="">Incidencias</a><a class="on">Aprobaciones</a><div class="grp">Administración</div><a class="">Dashboard e informes</a><a class="">Revisión de tarifas</a><a class="">Usuarios</a></div><div class="main"><div class="head"><h1>Aprobaciones</h1><div class="acts"></div></div>
+<div class="tabs"><span class="on">Pendientes de aprobar (3)</span><span>Mis solicitudes</span><span>Resueltas</span></div>
+<div style="display:grid;grid-template-columns:470px 1fr;gap:16px">
+<table><tr><th>Tipo</th><th>Cliente</th><th>Solicitante</th><th class="n">Importe</th></tr>
+<tr class="sel"><td>Importe alto + descuento</td><td>Talleres Norte S.L.</td><td>L. Romero</td><td class="n">2.819,30 €</td></tr>
+<tr><td>Rectificativa</td><td>Grupo Alba Logística</td><td>L. Romero</td><td class="n">80,77 €</td></tr>
+<tr><td>Cambio de tarifa</td><td>Brightwave Ltd</td><td>J. Ortega</td><td class="n">149,00 €/mes</td></tr></table>
+<div class="card"><h3>Factura puntual · Talleres Norte S.L. · 2.819,30 €</h3>
+<div class="sm" style="margin-bottom:8px">Solicitada por Lucía Romero el 10/12/2026 · Motivo: "Instalación y formación pactadas con el cliente; 10 % de descuento en consultoría"</div>
+<table><tr><th>Concepto</th><th class="n">Importe</th></tr><tr><td>Instalación de equipo</td><td class="n">1.800,00</td></tr><tr><td>Formación al personal (4 h)</td><td class="n">260,00</td></tr><tr><td>Consultoría (10 % dto.)</td><td class="n">270,00</td></tr></table>
+<div style="margin-top:10px"><div class="f"><label>Comentario <i>*</i></label><div class="inp ">Ok, descuento acordado en la reunión del lunes</div></div></div>
+<div class="foot"><span class="btn d">Rechazar</span><span class="btn p">Aprobar</span></div>
+<div class="al wa wa" style="margin-top:10px">⚠ (ejemplo) Si la solicitud la has hecho tú y supera 10.000 €, no puedes aprobarla: debe hacerlo otro administrador. <span class="mut">Los botones aparecen desactivados.</span></div></div></div></div></div><div class="note">UI-19 · boceto</div></section>
+<div class="label">UI-20 — Revisión anual de tarifas</div><section class="screen" id="UI-20"><div class="top"><div class="logo">TURBINE<small>Facturación</small></div>
+<div class="search">🔍 Buscar cliente, NIF, contacto, email o nº de factura…</div><div class="sp"></div>
+<div class="bell">🔔<b>4</b></div><div class="user">Javier Ortega · Administrador ▾</div></div><div class="body"><div class="side"><a class="">Pantalla de trabajo<span class=n>5</span></a><a class="">Clientes</a><a class="">Facturas</a><a class="">Pagos pendientes<span class=n>2</span></a><a class="">Incidencias</a><a class="">Aprobaciones</a><div class="grp">Administración</div><a class="">Dashboard e informes</a><a class="on">Revisión de tarifas</a><a class="">Usuarios</a></div><div class="main"><div class="crumb">Administración › Revisión de tarifas</div><div class="head"><h1>Revisión anual de tarifas 2027</h1><div class="acts"></div></div>
+<div class="al in in">ℹ 3 de 38 clientes revisados. Los cambios se aplican desde la fecha de efecto y nunca modifican facturas anteriores.</div>
+<table><tr><th>Cliente</th><th>Rango actual</th><th class="n">Facturación anual</th><th>Fuente y fecha del dato</th><th>Rango propuesto</th><th>Estado</th><th></th></tr>
+<tr><td>Brightwave Ltd</td><td>Rango 3 · 119,00 €</td><td class="n">2.400.000 €</td><td>Cuentas anuales · 30/06/2026</td><td><b>Rango 4 · 149,00 €</b></td><td><span class="bdg in">Pendiente de aprobación</span></td><td></td></tr>
+<tr><td>Grupo Alba Logística S.A.</td><td>Rango 2 · 89,00 €</td><td class="n">900.000 €</td><td>Registro Mercantil · 15/07/2026</td><td>Rango 2 · 89,00 €</td><td><span class="bdg ok">Sin cambio</span></td><td></td></tr>
+<tr class="sel"><td>Talleres Norte S.L.</td><td>Rango 2 · 89,00 €</td><td class="n"><div class="inp" style="text-align:right">1.350.000 €</div></td><td><div class="inp">Informe del cliente · 01/12/2026</div></td><td><b>Rango 3 · 119,00 €</b></td><td>—</td><td><span class="btn s p">Proponer cambio</span></td></tr>
+<tr><td>Panadería Sol S.L.</td><td>Rango 1 · 59,00 €</td><td class="n mut">sin dato</td><td class="mut">—</td><td>—</td><td><span class="bdg ne">Pendiente de dato</span></td><td><span class="btn s">Introducir dato</span></td></tr></table>
+<div class="card" style="margin-top:12px;width:620px"><div class="f"><label>Fecha de efecto del nuevo precio <i>*</i></label><div class="inp ">01/01/2027</div></div><div class="hint">Si el rango cambia, se crea una solicitud de aprobación. Si se rechaza, se mantiene la tarifa anterior.</div></div></div></div><div class="note">UI-20 · boceto</div></section>
+<div class="label">UI-21 — Dashboard e informes</div><section class="screen" id="UI-21"><div class="top"><div class="logo">TURBINE<small>Facturación</small></div>
+<div class="search">🔍 Buscar cliente, NIF, contacto, email o nº de factura…</div><div class="sp"></div>
+<div class="bell">🔔<b>4</b></div><div class="user">Javier Ortega · Administrador ▾</div></div><div class="body"><div class="side"><a class="">Pantalla de trabajo<span class=n>5</span></a><a class="">Clientes</a><a class="">Facturas</a><a class="">Pagos pendientes<span class=n>2</span></a><a class="">Incidencias</a><a class="">Aprobaciones</a><div class="grp">Administración</div><a class="on">Dashboard e informes</a><a class="">Revisión de tarifas</a><a class="">Usuarios</a></div><div class="main"><div class="crumb">Administración › Dashboard e informes</div><div class="head"><h1>Dashboard</h1><div class="acts"><span class="btn">Paquete para la gestoría</span><span class="btn p">Generar informe</span></div></div>
+<div class="row" style="margin-bottom:12px"><span class="btn s">Semana</span><span class="btn s p">Mes</span><span class="btn s">Trimestre</span><span class="btn s">Año</span><span class="mut sm" style="margin-left:8px">Diciembre 2026</span></div>
+<div class="grid g5" style="margin-bottom:12px">
+<div class="tile b"><div class="t">Facturado</div><div class="v">48.320 €</div><div class="lnk sm">Ver facturas</div></div>
+<div class="tile b"><div class="t">Cobrado</div><div class="v">39.870 €</div><div class="lnk sm">Ver facturas</div></div>
+<div class="tile w"><div class="t">Pendiente</div><div class="v">6.210 €</div><div class="lnk sm">Ver facturas</div></div>
+<div class="tile r"><div class="t">Vencido</div><div class="v">2.240 €</div><div class="lnk sm">Ver facturas</div></div>
+<div class="tile"><div class="t">Tiempo medio de cobro</div><div class="v">4,2 días</div></div></div>
+<div style="display:grid;grid-template-columns:1fr 340px;gap:14px">
+<div class="card"><h3>Facturado, cobrado y vencido por mes</h3><div class="bar">
+<div><i style="height:70%"></i><i class="c" style="height:64%"></i><i class="v" style="height:5%"></i></div><div><i style="height:74%"></i><i class="c" style="height:70%"></i><i class="v" style="height:4%"></i></div><div><i style="height:78%"></i><i class="c" style="height:71%"></i><i class="v" style="height:6%"></i></div><div><i style="height:80%"></i><i class="c" style="height:74%"></i><i class="v" style="height:5%"></i></div><div><i style="height:85%"></i><i class="c" style="height:77%"></i><i class="v" style="height:7%"></i></div><div><i style="height:92%"></i><i class="c" style="height:76%"></i><i class="v" style="height:9%"></i></div></div>
+<div class="row sm mut" style="justify-content:space-around"><span>Jul</span><span>Ago</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dic</span></div>
+<div class="sm" style="margin-top:6px">■ Facturado &nbsp; <span style="color:#7aa6dd">■</span> Cobrado &nbsp; <span style="color:#c62828">■</span> Vencido &nbsp;·&nbsp; Previsión de ingresos recurrentes de enero: <b>41.900 €</b></div></div>
+<div class="card"><h3>Clientes con mayor deuda</h3><table><tr><td>Hoteles Ría S.A.</td><td class="n">605,00 €</td></tr><tr><td>Brightwave Ltd</td><td class="n">287,98 €</td></tr><tr><td>Panadería Sol S.L.</td><td class="n">107,69 €</td></tr><tr><td>Talleres Norte S.L.</td><td class="n">107,69 €</td></tr></table></div></div>
+<div class="card" style="margin-top:12px"><h3>Generar informe</h3><div class="row">
+<div class="inp" style="width:170px">📅 01/10 – 31/12/2026</div><div class="inp sel" style="width:120px">Cliente</div><div class="inp sel" style="width:130px">Responsable</div><div class="inp sel" style="width:100px">País</div><div class="inp sel" style="width:100px">Sector</div><div class="inp sel" style="width:100px">Estado</div><div class="inp sel" style="width:100px">Tipo</div><span class="btn">Exportar CSV</span><span class="btn">Exportar PDF</span></div>
+<div class="hint">Los informes grandes se generan en segundo plano: recibirás una notificación cuando estén listos. Si no hay datos en el periodo, se indica "No hay datos para este periodo".</div></div></div></div><div class="note">UI-21 · boceto</div></section>
+<div class="label">UI-22 — Usuarios y asignaciones</div><section class="screen" id="UI-22"><div class="top"><div class="logo">TURBINE<small>Facturación</small></div>
+<div class="search">🔍 Buscar cliente, NIF, contacto, email o nº de factura…</div><div class="sp"></div>
+<div class="bell">🔔<b>4</b></div><div class="user">Javier Ortega · Administrador ▾</div></div><div class="body"><div class="side"><a class="">Pantalla de trabajo<span class=n>5</span></a><a class="">Clientes</a><a class="">Facturas</a><a class="">Pagos pendientes<span class=n>2</span></a><a class="">Incidencias</a><a class="">Aprobaciones</a><div class="grp">Administración</div><a class="">Dashboard e informes</a><a class="">Revisión de tarifas</a><a class="on">Usuarios</a></div><div class="main"><div class="crumb">Administración › Usuarios</div><div class="head"><h1>Usuarios</h1><div class="acts"><span class="btn p">+ Nuevo usuario</span></div></div>
+<div style="display:grid;grid-template-columns:1fr 420px;gap:16px">
+<table><tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Clientes</th><th>Estado</th><th></th></tr>
+<tr class="sel"><td>Lucía Romero</td><td>lucia.romero@turbine.es</td><td>Usuario operativo</td><td class="n">38</td><td><span class="bdg ok">Activo</span></td><td><span class="lnk sm">Editar</span></td></tr>
+<tr><td>Pablo Sanz</td><td>pablo.sanz@turbine.es</td><td>Usuario operativo</td><td class="n">41</td><td><span class="bdg ok">Activo</span></td><td><span class="lnk sm">Editar</span></td></tr>
+<tr><td>Javier Ortega</td><td>javier.ortega@turbine.es</td><td>Administrador</td><td class="n">todos</td><td><span class="bdg ok">Activo</span></td><td><span class="lnk sm">Editar</span></td></tr>
+<tr><td>Marta Gil</td><td>marta.gil@turbine.es</td><td>Superadministrador</td><td class="n">todos</td><td><span class="bdg ok">Activo</span></td><td><span class="lnk sm">Editar</span></td></tr>
+<tr><td>Raúl Vega</td><td>raul.vega@turbine.es</td><td>Usuario operativo</td><td class="n">0</td><td><span class="bdg ne">Desactivado</span></td><td><span class="lnk sm">Ver</span></td></tr></table>
+<div class="card"><h3>Editar usuario · Lucía Romero</h3>
+<div class="f"><label>Email corporativo <i>*</i></label><div class="inp ">lucia.romero@turbine.es</div></div><div class="f"><label>Rol <i>*</i></label><div class="inp  sel">Usuario operativo</div></div>
+<b class="sm">Clientes asignados (38)</b> <span class="btn s" style="margin-left:6px">+ Asignar clientes</span>
+<table style="margin-top:6px"><tr><th>Cliente</th><th>Asignación</th><th></th></tr>
+<tr><td>Talleres Norte S.L.</td><td>Permanente</td><td><span class="lnk sm">Quitar</span></td></tr>
+<tr><td>Brightwave Ltd</td><td>Sustitución de P. Sanz · 01/12 – 31/12/2026</td><td><span class="lnk sm">Quitar</span></td></tr></table>
+<div class="foot"><span class="btn d">Desactivar usuario</span><span class="btn">Cancelar</span><span class="btn p">Guardar</span></div>
+<div class="err">⚠ (ejemplo) El email debe ser del dominio @turbine.es</div></div></div></div></div><div class="note">UI-22 · boceto</div></section>
+<div class="label">UI-23 — Configuración del sistema</div><section class="screen" id="UI-23"><div class="top"><div class="logo">TURBINE<small>Facturación</small></div>
+<div class="search">🔍 Buscar cliente, NIF, contacto, email o nº de factura…</div><div class="sp"></div>
+<div class="bell">🔔<b>4</b></div><div class="user">Marta Gil · Superadministrador ▾</div></div><div class="body"><div class="side"><a class="">Pantalla de trabajo<span class=n>5</span></a><a class="">Clientes</a><a class="">Facturas</a><a class="">Pagos pendientes<span class=n>2</span></a><a class="">Incidencias</a><a class="">Aprobaciones</a><div class="grp">Administración</div><a class="">Dashboard e informes</a><a class="">Revisión de tarifas</a><a class="">Usuarios</a><div class="grp">Sistema</div><a class="on">Configuración</a><a class="">Auditoría y estado</a></div><div class="main"><div class="crumb">Sistema › Configuración</div><div class="head"><h1>Configuración</h1><div class="acts"></div></div>
+<div style="display:grid;grid-template-columns:210px 1fr;gap:16px">
+<div class="side" style="width:auto;border:1px solid #dde1e7;border-radius:8px;height:fit-content">
+<a class="on">Plazos y recordatorios</a><a>Datos fiscales de Turbine y logo</a><a>Series de facturación</a><a>Impuestos</a><a>Rangos de tarifa</a><a>Umbrales de aprobación</a><a>Dominio de correo</a><a>Plantillas de mensaje (ES / EN)</a></div>
+<div class="card"><h3>Plazos y recordatorios</h3>
+<div class="grid g2" style="gap:0 16px">
+<div class="f"><label>Plazo de pago por defecto (días naturales) <i>*</i></label><div class="inp ">5</div></div><div class="f"><label>Primer recordatorio (días tras la emisión) <i>*</i></label><div class="inp ">3</div></div>
+<div class="f"><label>Recordatorio el día del vencimiento <i>*</i></label><div class="inp  sel">Sí</div></div><div class="f"><label>Después del vencimiento, cada (días) <i>*</i></label><div class="inp e">-3</div><div class="err">⚠ Debe ser un número de días mayor que 0</div></div></div>
+<div class="al in in">ℹ Los cambios solo afectan a las facturas nuevas. Las facturas ya emitidas no cambian. El cambio queda registrado en la auditoría.</div>
+<div class="foot"><span class="btn">Descartar cambios</span><span class="btn p">Guardar</span></div></div></div></div></div><div class="note">UI-23 · boceto</div></section>
+<div class="label">UI-24 — Auditoría y estado del sistema</div><section class="screen" id="UI-24"><div class="top"><div class="logo">TURBINE<small>Facturación</small></div>
+<div class="search">🔍 Buscar cliente, NIF, contacto, email o nº de factura…</div><div class="sp"></div>
+<div class="bell">🔔<b>4</b></div><div class="user">Marta Gil · Superadministrador ▾</div></div><div class="body"><div class="side"><a class="">Pantalla de trabajo<span class=n>5</span></a><a class="">Clientes</a><a class="">Facturas</a><a class="">Pagos pendientes<span class=n>2</span></a><a class="">Incidencias</a><a class="">Aprobaciones</a><div class="grp">Administración</div><a class="">Dashboard e informes</a><a class="">Revisión de tarifas</a><a class="">Usuarios</a><div class="grp">Sistema</div><a class="">Configuración</a><a class="on">Auditoría y estado</a></div><div class="main"><div class="crumb">Sistema › Auditoría y estado</div><div class="head"><h1>Auditoría y estado del sistema</h1><div class="acts"></div></div>
+<div class="tabs"><span>Auditoría</span><span class="on">Estado del sistema</span></div>
+<div class="grid g4" style="margin-bottom:12px">
+<div class="tile" style="border-left:4px solid #1e6b34"><div class="t">Última generación de facturas</div><div class="b">01/12/2026 06:00 · 212 de 213</div><div class="err">1 fallo</div></div>
+<div class="tile b"><div class="t">Mensajes pendientes de enviar</div><div class="v">0</div></div>
+<div class="tile r"><div class="t">Errores recientes (7 días)</div><div class="v">2</div></div>
+<div class="tile" style="border-left:4px solid #1e6b34"><div class="t">Última copia de seguridad</div><div class="b">10/12/2026 03:00 ✓</div></div></div>
+<table><tr><th>Proceso</th><th>Periodo</th><th>Inicio</th><th class="n">Procesados</th><th class="n">Fallos</th><th>Resultado</th><th></th></tr>
+<tr><td>Conciliación</td><td>10/12/2026</td><td>10/12 07:00</td><td class="n">5</td><td class="n">0</td><td><span class="bdg ok">Correcto</span></td><td><span class="lnk sm">Detalle</span></td></tr>
+<tr class="bad"><td>Conciliación</td><td>09/12/2026</td><td>09/12 07:00</td><td class="n">0</td><td class="n">1</td><td><span class="bdg er">Fallo</span> Pasarela no disponible</td><td><span class="lnk sm">Detalle</span></td></tr>
+<tr><td>Recordatorios</td><td>10/12/2026</td><td>10/12 08:00</td><td class="n">14</td><td class="n">0</td><td><span class="bdg ok">Correcto</span></td><td><span class="lnk sm">Detalle</span></td></tr>
+<tr><td>Facturación mensual</td><td>2026-12</td><td>01/12 06:00</td><td class="n">212</td><td class="n">1</td><td><span class="bdg wa">Con fallos</span> Cliente sin dirección fiscal</td><td><span class="lnk sm">Detalle</span></td></tr></table>
+<div class="label" style="margin-top:16px">Pestaña Auditoría (solo lectura: no hay botones de editar ni borrar)</div>
+<div class="row" style="margin-bottom:6px"><div class="inp sel" style="width:150px">Usuario</div><div class="inp sel" style="width:150px">Acción</div><div class="inp sel" style="width:150px">Cliente</div><div class="inp" style="width:200px">📅 Fechas</div></div>
+<table><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Elemento</th><th>Antes → Después</th></tr>
+<tr><td>10/12/2026 09:41</td><td>J. Ortega</td><td>Aprobar solicitud</td><td>Factura borrador Talleres Norte</td><td>Pendiente → Aprobada</td></tr>
+<tr><td>09/12/2026 17:12</td><td>M. Gil</td><td>Cambiar parámetro</td><td>Logo de la empresa</td><td>logo_2025.png → logo_2026.png</td></tr></table></div></div><div class="note">UI-24 · boceto</div></section>
+<div class="label">UI-03-movil — Pantalla de trabajo (móvil, 360 px)</div><section class="screen mobile" id="UI-03-movil"><div class="mtop"><span class="ham">☰</span><b>TURBINE</b><span class="sp1" style="flex:1"></span><span>🔍</span><span class="bell">🔔<b>4</b></span></div>
+<div style="padding:12px"><h1 style="font-size:18px;margin-bottom:10px">Pantalla de trabajo</h1>
+<div class="grid g2" style="margin-bottom:10px"><div class="tile w"><div class="v">4</div><div class="t">Vencen pronto</div></div><div class="tile r"><div class="v">3</div><div class="t">Vencidas</div></div>
+<div class="tile b"><div class="v">2</div><div class="t">Pagos sin asociar</div></div><div class="tile r"><div class="v">1</div><div class="t">Envíos fallidos</div></div></div>
+<div class="card" style="margin-bottom:8px"><span class="bdg er">Envío fallido</span><div class="b" style="margin-top:4px">Talleres Norte S.L.</div><div class="sm mut">F-2026-000412 · 107,69 € · email rebotado</div><div class="btn s" style="margin-top:6px">Resolver</div></div>
+<div class="card" style="margin-bottom:8px"><span class="bdg in">Pago sin asociar</span><div class="b" style="margin-top:4px">143,99 € · 09/12/2026</div><div class="sm mut">Stripe pi_7Hq… sin referencia</div><div class="btn s" style="margin-top:6px">Resolver</div></div>
+<div class="card"><span class="bdg wa">Diferencia de importe</span><div class="b" style="margin-top:4px">Grupo Alba Logística S.A.</div><div class="sm mut">F-2026-000398 · pagado 100,00 de 107,69 €</div></div></div><div class="note">UI-03-movil · boceto</div></section>
+<div class="label">UI-05-movil — Ficha de cliente (móvil, 360 px)</div><section class="screen mobile" id="UI-05-movil"><div class="mtop"><span class="ham">‹</span><b>Talleres Norte S.L.</b></div>
+<div style="padding:12px"><div class="row" style="margin-bottom:8px"><span class="bdg ok">Activo</span><span class="sp1"></span><span class="btn s">Más ▾</span></div>
+<div class="tile r" style="margin-bottom:10px"><div class="t">Pendiente de cobro</div><div class="v">107,69 €</div><div class="t">Facturado 1.292,28 € · Cobrado 1.184,59 €</div></div>
+<div class="tabs" style="font-size:11px"><span class="on">Resumen</span><span>Facturas</span><span>Contactos</span><span>Historial</span></div>
+<div class="card" style="margin-bottom:8px"><h3>Suscripción</h3><div class="sm">Activa · 89,00 €/mes + IVA<br>Plazo de pago: 5 días naturales</div></div>
+<div class="card" style="margin-bottom:8px"><h3>Contacto de facturación</h3><div class="sm">Ana Pérez · facturacion@talleresnorte.es</div><div class="err">⚠ El último envío rebotó</div></div>
+<div class="btn p" style="width:100%;text-align:center;padding:10px;margin-bottom:6px">+ Factura puntual</div>
+<div class="btn" style="width:100%;text-align:center;padding:10px">Abrir incidencia</div></div><div class="note">UI-05-movil · boceto</div></section>
+</body></html>

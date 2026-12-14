@@ -1,0 +1,44 @@
+@startuml PD04_template_procesos_secuencia
+title PD-04 Template Method: facturación del día 1 con un cliente que falla (CU-09)
+skinparam shadowing false
+skinparam sequenceParticipant underline
+autonumber
+actor "Planificador del sistema" as PL
+participant "planificador:\nPlanificador" as P
+participant "proceso:\nProcesoFacturacionMensual" as PF
+participant "BaseDatos" as BD
+participant "ejecucion:\nEjecucionProceso" as EP
+participant "facturacion:\nServicioFacturacion" as SF
+participant "envios:\nServicioEnvios" as SE
+
+PL -> P : ejecutarTareasDelDia(01/12/2026)
+activate P
+P -> PF : ejecutar(fecha)
+activate PF
+note right of PF : Método plantilla heredado\nde ProcesoAutomatico
+PF -> PF : periodo(fecha) = "2026-12"
+PF -> BD : buscarEjecucion(FACTURACION_MENSUAL, "2026-12")
+BD --> PF : ninguna
+create EP
+PF -> EP : new(FACTURACION_MENSUAL, "2026-12")
+PF -> PF : obtenerElementos(fecha)
+note right of PF : Paso propio:\nsuscripciones activas
+loop para cada suscripción
+  PF -> PF : procesar(suscripcion, ejecucion)
+  PF -> SF : generarFacturaRecurrente(suscripcion, "2026-12")
+  note right of SF : Si ya existe la factura de esa\nsuscripción y periodo, no crea otra
+  alt correcta
+    PF -> EP : registrarProcesado()
+  else falla (p. ej. cliente sin dirección fiscal)
+    PF -> EP : registrarFallo("B12345678: falta la dirección fiscal")
+    note right of EP : Sigue con la siguiente\nsuscripción (NFR-12)
+  end
+end
+PF -> PF : alTerminar(ejecucion)
+PF ->> SE : notificarResponsable(cliente, "factura no generada")
+PF -> BD : guardar(ejecucion)
+PF --> P : ejecucion
+deactivate PF
+P -> P : (lo mismo con los otros procesos del día)
+deactivate P
+@enduml

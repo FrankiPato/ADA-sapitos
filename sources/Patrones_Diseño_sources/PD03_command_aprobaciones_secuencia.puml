@@ -1,0 +1,47 @@
+@startuml PD03_command_aprobaciones_secuencia
+title PD-03 Command: aprobación de una factura rectificativa (CU-12 y CU-22)
+skinparam shadowing false
+skinparam sequenceParticipant underline
+autonumber
+actor "Usuario operativo" as UO
+actor "Administrador" as AD
+participant "facturacion:\nServicioFacturacion" as SF
+participant "aprobaciones:\nServicioAprobaciones" as SA
+participant "op:\nEmitirRectificativa" as OP
+participant "solicitud:\nSolicitudAprobacion" as SO
+
+UO -> SF : crearRectificativa(original, motivo)
+activate SF
+create OP
+SF -> OP : new(rectificativa)
+SF -> SA : solicitar(RECTIFICATIVA, usuario, importe, op)
+activate SA
+create SO
+SA -> SO : new(tipo, solicitante, importe, op)
+SA --> SF : solicitud
+deactivate SA
+SF --> UO : pendiente de aprobación
+deactivate SF
+
+== Días después: el administrador resuelve (CU-22) ==
+
+AD -> SA : resolver(solicitud, administrador, aprobada)
+activate SA
+alt aprobada
+  SA -> SO : aprobar(administrador, comentario)
+  SA -> OP : ejecutar()
+  activate OP
+  OP -> SF : emitirFactura(rectificativa)
+  note right of SF : marcarRectificada(),\ntrasladarCobros(), PDF y envío
+  deactivate OP
+else rechazada
+  SA -> SO : rechazar(administrador, comentario)
+  SA -> OP : descartar()
+  activate OP
+  OP -> SF : descartarBorrador(rectificativa)
+  deactivate OP
+end
+SA --> AD : resultado
+deactivate SA
+note over SA : ServicioAprobaciones no sabe qué tipo de\noperación es: siempre llama a ejecutar() o descartar()
+@enduml
