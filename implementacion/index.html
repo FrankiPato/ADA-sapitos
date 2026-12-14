@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Turbine · Facturación y cobros · Prototipo Sapitos</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐸</text></svg>">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <div id="app"></div>
+  <noscript>Esta aplicación necesita JavaScript.</noscript>
+
+  <!-- Utilidades y persistencia -->
+  <script src="js/util.js"></script>
+  <script src="js/datos.js"></script>
+  <!-- Capa de integración (PD-01, PD-02: Adapter) -->
+  <script src="js/integracion.js"></script>
+  <!-- Capa de negocio -->
+  <script src="js/servicios.js"></script>
+  <script src="js/operaciones.js"></script>  <!-- PD-03: Command -->
+  <script src="js/procesos.js"></script>     <!-- PD-04: Template Method -->
+  <script src="js/semilla.js"></script>
+  <!-- Capa de presentación -->
+  <script src="js/app.js"></script>
+  <script src="js/vistas/acceso.js"></script>
+  <script src="js/vistas/trabajo.js"></script>
+  <script src="js/vistas/clientes.js"></script>
+  <script src="js/vistas/facturas.js"></script>
+  <script src="js/vistas/cobros.js"></script>
+  <script src="js/vistas/admin.js"></script>
+</body>
+</html>
