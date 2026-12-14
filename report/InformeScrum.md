@@ -24,11 +24,11 @@
 
 ### Sprint Planning
 ![Tablero en Sprint Planning 1](../tablero/Sprintplanning1.png) 
-![Tablero en Sprint Planning 2](tablero/Sprintplanning2.png) 
+![Tablero en Sprint Planning 2](../tablero/Sprintplanning2.png) 
 
 ### Sprint Retrospective
-![Tablero en Sprint Retrospective 1](tablero/Sprintretrospective1.png)
-![Tablero en Sprint Retrospective 2](tablero/Sprintretrospective2.png)
+![Tablero en Sprint Retrospective 1](../tablero/Sprintretrospective1.png)
+![Tablero en Sprint Retrospective 2](../tablero/Sprintretrospective2.png)
 
 ## 4. Información de las tareas
 
