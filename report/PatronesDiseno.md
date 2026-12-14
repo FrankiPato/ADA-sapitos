@@ -51,9 +51,9 @@ Nuestro modelo usa `Decimal` en euros (RB-16) y `DateTime`. Si la conciliación 
 | Adaptee | `StripeSimulado` (sistema externo) | API de Stripe: `listarPaymentIntents(creadoDesde : long)` |
 | — | `PagoExterno` | Datos de un pago en nuestro formato: referencias, importe `Decimal`, moneda y fecha |
 
-**Estructura:** [fuente](../sources/PD01_adapter_pagos_clases.puml)
+**Estructura:** [fuente](../sources/Patrones_Diseño_sources/PD01_adapter_pagos_clases.puml)
 
-![PD-01 clases](../diagrams/PD01_adapter_pagos_clases.png)
+![PD-01 clases](../diagrams/Patrones_Diseño_diagrams/PD01_adapter_pagos_clases.png)
 
 **Comportamiento.** Escenario: la conciliación diaria del 10/12/2026.
 1. `ProcesoConciliacion` llama a `obtenerPagos(desde)`.
@@ -61,9 +61,9 @@ Nuestro modelo usa `Decimal` en euros (RB-16) y `DateTime`. Si la conciliación 
 3. Recibe, por ejemplo, `amount = 10769` y `created = 1796889600`, y devuelve un `PagoExterno` con `importe = 107,69 €` y la fecha convertida.
 4. Si Stripe no responde después de los reintentos, devuelve un error. El proceso registra el fallo sin tocar ninguna factura (CU-13 FE-2).
 
-[Fuente](../sources/PD01_adapter_pagos_secuencia.puml)
+[Fuente](../sources/Patrones_Diseño_sources/PD01_adapter_pagos_secuencia.puml)
 
-![PD-01 secuencia](../diagrams/PD01_adapter_pagos_secuencia.png)
+![PD-01 secuencia](../diagrams/Patrones_Diseño_diagrams/PD01_adapter_pagos_secuencia.png)
 
 **Consecuencias:**
 - **Beneficios.** La conciliación y `ServicioCobros` no dependen de Stripe. Los formatos y los reintentos están en un solo sitio. Se puede probar la conciliación con una pasarela falsa.
@@ -99,9 +99,9 @@ Sin el patrón, `ServicioEnvios` tendría un `if` por canal con el código de ca
 | Adapter | `AdaptadorWhatsApp` | Pone el teléfono en formato E.164, usa la plantilla, envía el PDF como enlace y traduce el código de estado |
 | Adaptee | `CorreoSimulado`, `WhatsAppSimulado` (sistemas externos) | Servicios simulados con su propia interfaz |
 
-**Estructura:** [fuente](../sources/PD02_adapter_mensajeria_clases.puml)
+**Estructura:** [fuente](../sources/Patrones_Diseño_sources/PD02_adapter_mensajeria_clases.puml)
 
-![PD-02 clases](../diagrams/PD02_adapter_mensajeria_clases.png)
+![PD-02 clases](../diagrams/Patrones_Diseño_diagrams/PD02_adapter_mensajeria_clases.png)
 
 **Comportamiento.** Escenario: se envía la factura F-2026-000412 a un contacto con email y WhatsApp (CU-10).
 1. `ServicioEnvios` llama a `enviar()` en los dos adaptadores.
@@ -109,9 +109,9 @@ Sin el patrón, `ServicioEnvios` tendría un `if` por canal con el código de ca
 3. WhatsApp responde bien.
 4. `ServicioEnvios` registra cada resultado en su `Envio`, que es lo que muestra la pantalla UI-14 del diseño de interfaz.
 
-[Fuente](../sources/PD02_adapter_mensajeria_secuencia.puml)
+[Fuente](../sources/Patrones_Diseño_sources/PD02_adapter_mensajeria_secuencia.puml)
 
-![PD-02 secuencia](../diagrams/PD02_adapter_mensajeria_secuencia.png)
+![PD-02 secuencia](../diagrams/Patrones_Diseño_diagrams/PD02_adapter_mensajeria_secuencia.png)
 
 **Consecuencias:**
 - **Beneficios.** `ServicioEnvios` no cambia si cambia un proveedor. El resultado de los envíos es uniforme, lo que permite reenviar sin duplicar (RB-23). Se puede probar con un canal falso.
@@ -155,18 +155,18 @@ Al revisar este punto encontramos además un hueco en el modelo de datos: la sol
 | Receiver | `ServicioFacturacion`, `RevisionTarifa`, `ExcepcionComercial` | Hacen el trabajo real |
 | Client | `ServicioFacturacion`, `ServicioClientes` | Crean la operación y piden la aprobación |
 
-**Estructura:** [fuente](../sources/PD03_command_aprobaciones_clases.puml)
+**Estructura:** [fuente](../sources/Patrones_Diseño_sources/PD03_command_aprobaciones_clases.puml)
 
-![PD-03 clases](../diagrams/PD03_command_aprobaciones_clases.png)
+![PD-03 clases](../diagrams/Patrones_Diseño_diagrams/PD03_command_aprobaciones_clases.png)
 
 **Comportamiento.** Escenario: la rectificativa de F-2026-000398 (CU-12 y CU-22).
 1. `ServicioFacturacion` crea la rectificativa y el objeto `EmitirRectificativa`, y llama a `solicitar(RECTIFICATIVA, usuario, importe, op)`.
 2. Días después, el administrador la aprueba. `ServicioAprobaciones` marca la solicitud como aprobada y llama a `op.ejecutar()`, que llama a `ServicioFacturacion.emitirFactura(rectificativa)`.
 3. Si la hubiera rechazado, llamaría a `op.descartar()` y la original no cambiaría.
 
-[Fuente](../sources/PD03_command_aprobaciones_secuencia.puml)
+[Fuente](../sources/Patrones_Diseño_sources/PD03_command_aprobaciones_secuencia.puml)
 
-![PD-03 secuencia](../diagrams/PD03_command_aprobaciones_secuencia.png)
+![PD-03 secuencia](../diagrams/Patrones_Diseño_diagrams/PD03_command_aprobaciones_secuencia.png)
 
 **Consecuencias:**
 - **Beneficios:**
@@ -226,9 +226,9 @@ Solo cambia qué elementos se recorren y qué se hace con cada uno. En la Entreg
 | — | `Planificador` | Recibe la señal del temporizador y llama a `ejecutar()` de cada proceso |
 | — | `EjecucionProceso` | Guarda el proceso, el periodo, los procesados y los fallos con su motivo |
 
-**Estructura:** [fuente](../sources/PD04_template_procesos_clases.puml)
+**Estructura:** [fuente](../sources/Patrones_Diseño_sources/PD04_template_procesos_clases.puml)
 
-![PD-04 clases](../diagrams/PD04_template_procesos_clases.png)
+![PD-04 clases](../diagrams/Patrones_Diseño_diagrams/PD04_template_procesos_clases.png)
 
 **Comportamiento.** Escenario: facturación del 1/12/2026 con un cliente sin dirección fiscal (CU-09 y NFR-12).
 1. El Planificador llama a `ejecutar()` de `ProcesoFacturacionMensual`.
@@ -238,9 +238,9 @@ Solo cambia qué elementos se recorren y qué se hace con cada uno. En la Entreg
 5. Al terminar, `alTerminar()` avisa al responsable.
 6. Si el proceso se lanzara otra vez ese mes, no se duplicaría ninguna factura, porque existe `UNIQUE (id_suscripcion, periodo_desde)` en FACTURA. Lo mismo vale para los pagos (`referencia_externa` única) y los envíos (factura, tipo y fecha prevista).
 
-[Fuente](../sources/PD04_template_procesos_secuencia.puml)
+[Fuente](../sources/Patrones_Diseño_sources/PD04_template_procesos_secuencia.puml)
 
-![PD-04 secuencia](../diagrams/PD04_template_procesos_secuencia.png)
+![PD-04 secuencia](../diagrams/Patrones_Diseño_diagrams/PD04_template_procesos_secuencia.png)
 
 **Consecuencias:**
 - **Beneficios:**
