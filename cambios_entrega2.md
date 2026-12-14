@@ -1,42 +1,54 @@
-# Cambios entre las dos versiones del informe de la Entrega 2
+# Cambios entre las versiones del informe de la Entrega 2
 
-Los cambios salen de comparar dos versiones del informe: **A** (`informe.md`) y **B** (`informe_1.md`). Los archivos no indican cuál es posterior, así que cada fila describe qué hace cada una. Los motivos se deducen del contenido.
+**Asignatura:** Análisis y Diseño de Aplicaciones · Grupo A · 2026–27\
+**Equipo:** Sapitos\
+**Documentos comparados:** `informe_1.md` (versión anterior, 547 líneas) e `informe.md` (versión nueva, 600 líneas)\
+**Referencias:** informe de revisión del profesor sobre la Entrega 2 (PDF), `cambios_entrega1.md` y el repositorio `ADA-sapitos`
 
-## Cambios entre versiones
+La versión nueva del informe (`informe.md`) responde a los puntos «A mejorar» del informe de revisión del profesor sobre la Entrega 2. Se han modificado 125 líneas respecto a `informe_1.md`, concentradas en los capítulos 2 a 6.
+
+## Cambios ya hechos
 
 | Elemento | Cambio | Motivo | Impacto en Entrega 2 | Validación / pendiente |
 | --- | --- | --- | --- | --- |
-| Patrones de diseño | A incorpora Template Method, Adapter y Command; B no los incluye | A recoge la Entrega 3 | A añade 17 clases e interfaces y la Vista 4 | A coincide con los diagramas del repositorio |
-| Procesos automáticos | A usa subclases de `ProcesoAutomatico`; B usa operaciones de los servicios y un `Ejecutor de tareas` | Aplicación del patrón en A; control de ejecuciones en B | Cambian clases, arquitectura y trazabilidad | El `Ejecutor de tareas` no está en los diagramas |
-| Facturas rectificativas | A traslada lo cobrado a la rectificativa; B mantiene los cobros en la original | Resolver el saldo tras rectificar | Cambian CU-12, los invariantes y la conciliación | Por decidir. B no explica cómo cobrar lo pendiente de una original rectificada sin pagar |
-| Modelo de datos | B añade `estado`, `intentos`, `fecha_fin` y `consultado_hasta` en `EJECUCION_PROCESO` | Recuperación ante fallos | Cambia el modelo ER | Faltan en los diagramas |
-| Invariantes | A tiene IN-01 a IN-08; B, IN-01 a IN-12 con su responsable | Precisar qué garantiza cada parte | Cambia la numeración: la IN-03 de A es la IN-07 de B | Revisar las referencias cruzadas |
-| Operaciones tras una baja | B añade la consulta SQL de pendientes y las operaciones permitidas y prohibidas | Detallar RB-14 | Amplía el apartado de modelo de datos | Incorporar a la versión final |
-| Estados | A relaciona los estados entre modelos; B detalla transiciones y reglas | Precisar el ciclo de vida | Cambia el apartado de clases | Adaptar los nombres si se traslada a A |
-| CU-12 | A usa Command y `trasladarCobros`; B comprueba `puedeRectificarse()` y emite en una transacción | Patrón en A; consistencia en B | Dos secuencias distintas | Depende del modelo de rectificativas |
-| CU-13 | A consulta `existePago`; B registra primero, confía en la restricción única y reintenta hasta 3 veces | Evitar pagos duplicados y tratar fallos | Cambia la secuencia y B añade una tabla de errores | El diagrama del repositorio sigue a A |
-| CU-17 | B impide dos bajas con `admiteBaja()` y detalla los estados | Cubrir la solicitud repetida | Amplía la secuencia | Incorporar a la versión final |
-| Secuencias, apoyo | B añade la frontera con los servicios simulados y los mensajes a `BaseDatos` | Aclarar la notación | Sin cambios de diseño | Incorporar a la versión final |
-| Propiedades de calidad | B las enlaza con sus NFR, explica los reintentos y separa operaciones síncronas y asíncronas | Justificar la arquitectura | Amplía el apartado de arquitectura | Incorporar a la versión final |
-| Informe Scrum | B añade la leyenda de Trello y relaciona capturas, sprints y reuniones | Facilitar la lectura | Ninguno en el diseño | Corregir «Ortigosa»; la portada dice «Ortegosa» |
-
-## Respuestas a las preguntas del cliente
-
-| Pregunta | Dónde se responde |
-| --- | --- |
-| ¿Cómo se reflejan las pausas de los avisos en el CU-11? | En ambas versiones: CU-11 (FA-2), CU-15 (FA-3) y RB-22 |
-| ¿Cuál es la secuencia exacta para generar una factura rectificativa? | `CU-12.puml`. El del repositorio sigue a A; B describe una secuencia distinta |
-| ¿Cómo se evitan las notificaciones duplicadas? | En ambas versiones: RB-23 y la restricción UNIQUE de la tabla ENVIO |
-
-## Pendiente de confirmar con el cliente
-
-| Elemento | Hipótesis actual | Pendiente |
-| --- | --- | --- |
-| Q-01 | Un cliente con deuda puede darse de baja y se le sigue reclamando. B analiza además rechazar o aplazar la baja | Confirmar con el cliente |
-| Q-17 | Los 5 días de plazo de pago son naturales | Confirmar con el cliente |
-| Q-10 | Los rangos de tarifa son configurables | Pedir la tabla de tarifas actual |
-| Q-11, Q-13 | Conservación de datos y datos fiscales de clientes extranjeros | Confirmar con la gestoría |
-| Q-12 | Campos del PDF de la factura | Recibir la factura de ejemplo |
-| Q-14 | Umbrales de aprobación de 2.000 € y 10.000 € | Confirmar los importes |
-| Q-04 (A) / H-1 (B) | Qué ocurre con los cobros y el saldo al rectificar | Preguntar al cliente |
-| H-2 (B) | Un cliente dado de baja puede seguir recibiendo facturas puntuales | Preguntar al cliente |
+| Cap. 2, tabla de pendientes (cabecera) | «Hipótesis actual» pasa a «Hipótesis usada en el diseño» | Profesor (2.6): mantener las dudas del cliente como hipótesis no validadas y anotar cuál se ha usado | Deja claro que son supuestos de diseño, no decisiones confirmadas | Hecho |
+| Cap. 2, Q-01 (baja con deuda) | Se concreta: se dejan de generar las facturas recurrentes y se sigue reclamando lo pendiente, sea de facturas recurrentes o puntuales | Profesor (2.1 y 2.6): la baja con deuda condiciona el diseño | Coherente con RB-14, IN-05, IN-06 y la secuencia CU-17 | Hecho. Sigue pendiente de confirmar con el cliente |
+| Cap. 2, Q-04 (nueva) | Si se rectifica una factura ya pagada o con cobro parcial, la original pasa a `RECTIFICADA`, lo cobrado se traslada a la rectificativa y el saldo queda como importe pendiente positivo o negativo | Profesor (2.2): qué operación modifica el saldo y qué relación se conserva con la factura inicial | Base de IN-03, IN-04, `trasladarCobros` y la secuencia CU-12 | Hecho. Hay que preguntarlo al cliente |
+| Cap. 2, Q-11 y Q-13 | Se precisa: el plazo de conservación es un registro de `PARAMETRO` y los datos fiscales de clientes de otros países son razón social, identificador fiscal y dirección | Profesor (2.6) | Si cambian, se modifica un parámetro y las validaciones de cliente | Hecho. Pendiente de confirmar con la gestoría |
+| Cap. 2, Q-14 | Se añade «salvo confirmación distinta expresa» a los umbrales de 2.000 € y 10.000 € | Profesor (2.6) | Ninguno | Hecho. Pendiente de confirmar los importes |
+| Cap. 2, filas de «Cambios ya hechos» | Se quita la etiqueta «(nuevo)» o «(nueva)» de las filas de 8.3, 8.4, 1.4, FR-83, RB-22 y RB-23 | Estilo: dentro del informe ya no son novedad | Ninguno | Hecho |
+| Cap. 3, restricción `UNIQUE (id_suscripcion, periodo_desde)` | Pasa a ser un índice único parcial, solo para `tipo = 'RECURRENTE'` | Corrección: sin el filtro, una factura puntual o rectificativa del mismo periodo chocaría con la restricción | Afecta a NFR-11 y a la generación de facturas del día 1 | Hecho |
+| Cap. 3, sección «Invariantes entre varias tablas» (nueva) | Tabla con IN-01 a IN-08, con las tablas y reglas de cada una | Profesor (2.1): las reglas que combinan suscripción, facturas y pagos deben explicar cómo se mantienen consistentes | La regla de negocio ya no se queda solo en texto | Hecho |
+| Cap. 3, IN-01 e IN-02 | Lo aplicado a un pago no supera su importe, y una factura solo está `PAGADA` si lo aplicado vigente es igual a su total | Profesor (2.1) y prioridad «conciliación» | Sustenta `marcarPagada()` y `registrarDiferencia()` en CU-13 | Hecho |
+| Cap. 3, IN-03 e IN-04 | La rectificativa se numera, se emite y deja la original en `RECTIFICADA` en una sola transacción. El saldo pendiente se calcula, no se guarda | Profesor (2.1 y 2.2) y prioridad «rectificativas» | Sustenta `crearRectificativa()` y `trasladarCobros()` en CU-12 | Hecho |
+| Cap. 3, IN-05 e IN-06 | Un cliente en `BAJA_SOLICITADA` tiene una única baja con fecha efectiva futura. Con baja solicitada o inactivo no se crean suscripciones, pausas ni facturas recurrentes desde la fecha efectiva | Profesor (2.1): qué operaciones posteriores quedan prohibidas | Sustenta CU-17 y RB-14 | Hecho |
+| Cap. 3, IN-07 e IN-08 | `recordatorios_pausados` es verdadero si y solo si hay una incidencia abierta. Un pago repetido no se cuenta dos veces gracias a la restricción única de `PAGO.referencia_externa` | RB-22, FR-83 y profesor (2.3): duplicidad de eventos | Sustenta la comprobación `existePago` en CU-13 | Hecho |
+| Cap. 3, decisiones abiertas | Se añaden dos viñetas: rectificativa de una factura pagada (Q-04) y baja con deuda (Q-01) | Profesor (2.6) | Ambas quedan señaladas como hipótesis sin validar | Hecho |
+| Cap. 4, alcance y Vista 4 | De «vista general y tres vistas» a «vista general y cuatro vistas». Se añade la Vista 4 y su imagen `Vista4_clases.png` | Se incorporan los patrones de diseño | Clases nuevas: `ProcesoAutomatico` (Template Method), `PasarelaPagos`, `AdaptadorStripe`, `CanalMensajeria`, `AdaptadorEmail`, `AdaptadorWhatsApp` (Adapter) y `OperacionAprobable` (Command). El informe habla de 17 clases e interfaces nuevas | Hecho |
+| Cap. 4, `Planificador` | Ya no llama directamente a los servicios: lanza procesos automáticos, que registran ejecuciones y fallos sin duplicar nada | Profesor (2.3): toda acción de secuencia debe tener un responsable reconocible | Afecta a CU-13, CU-17 y a la arquitectura | Hecho |
+| Cap. 4, sistemas externos | Stripe y la mensajería siguen sin ser clases, pero sus adaptadores sí | Profesor (2.3): frontera explícita entre el sistema y los servicios simulados | Capa de integración de la arquitectura | Hecho |
+| Cap. 4, `SolicitudAprobacion` | Guarda una `OperacionAprobable` que se ejecuta al aprobar o se descarta al rechazar | Soporte de CU-12 | Aparece como `EmitirRectificativa` en la secuencia | Hecho |
+| Cap. 4, importes con `Decimal` | Decisión de diseño nueva, en línea con `DECIMAL(12,2)` del modelo de datos | Profesor (2.2): terminología común | Ligada a RB-16 | Hecho |
+| Cap. 4, factura rectificativa | Es un documento nuevo, relacionado con la original por `rectifica`. Lo crea `crearRectificativa()` y, al aprobarse, `marcarRectificada()` y `trasladarCobros()` actualizan el saldo | Profesor (2.2): qué operación lo realiza y qué relación se conserva | Une CU-12, IN-03, IN-04 y `FACTURA.id_factura_rectificada` | Hecho |
+| Cap. 4, una operación por paso | Cada paso de las secuencias tiene su operación, por ejemplo `marcarPendienteActivacion()` y `marcarPendienteAsociar()` | Profesor (2.3) | Alinea clases y secuencias | Hecho |
+| Cap. 4, tabla «Mismo vocabulario en todos los modelos» (nueva) | Relaciona estados y operaciones entre clases, tablas y secuencias para factura, pago, cliente y suscripción, además de `rectifica` y `Decimal` | Profesor (2.2): contrastar el vocabulario de estados y operaciones | Permite detectar desajustes entre artefactos | Hecho |
+| Cap. 4, trazabilidad | Las filas de conciliación y envíos incluyen `ProcesoConciliacion`, `PasarelaPagos`, `ProcesoRecordatorios`, `CanalMensajeria` y `conciliarPago` | Coherencia con los patrones nuevos | `consultarPagos` y `enviarRecordatoriosDelDia` desaparecen del texto | Hecho |
+| Cap. 5, CU-13 (título y resumen) | De «tres escenarios de pago» a cinco casos: pasarela no disponible, pago ya procesado, pago correcto, importe distinto y pago sin referencia | Profesor (2.3): distinguir indisponibilidad, pago sin referencia y pago ya procesado | `CU-13.puml` incorpora `ProcesoConciliacion`, `EjecucionProceso` y `PasarelaPagos` | Hecho |
+| Cap. 5, CU-13 (fallo de Stripe) | Se registra con `EjecucionProceso.registrarFallo()` sin tocar facturas ni saldos. La siguiente ejecución pide los pagos desde la última correcta | Profesor (2.3): cómo queda el saldo tras un fallo | Se enlaza con la tabla de calidad de la arquitectura | Hecho |
+| Cap. 5, CU-13 (duplicidad) | `existePago` se comprueba antes de buscar la factura, para cada pago del bucle | Profesor (2.3): en qué punto se comprueba la duplicidad | Respaldado por IN-08 y NFR-11 | Hecho |
+| Cap. 5, CU-13 (operaciones) | Se nombran `asociarPago`, `marcarPagada`, `registrarDiferencia`, `marcarPendienteAsociar` y `buscarFactura`. El pago sin referencia no modifica ninguna factura | Profesor (2.2 y 2.3) | Alinea secuencia, clases y estados | Hecho |
+| Cap. 5, CU-12 | `ServicioFacturacion` crea `EmitirRectificativa` y se la pasa a `ServicioAprobaciones`. Si se aprueba, `ejecutar()` emite, marca la original y aplica `trasladarCobros`. Si se rechaza, `descartar()` | Profesor (2.2). Responde a la pregunta del cliente sobre la secuencia de la rectificativa | `CU-12.puml` tiene un participante nuevo y el paso `trasladarCobros` | Hecho |
+| Cap. 5, CU-17 | La fecha efectiva de la baja la gestiona `ProcesoBajasYPausas`, que llama a `ServicioClientes.procesarBajaOPausa()` | Profesor (2.3): responsables reconocibles | Participante nuevo en `CU-17.puml` | Hecho |
+| Cap. 5, trazabilidad y consistencia | Las tablas de participantes de CU-12, CU-13 y CU-17 incluyen las clases nuevas. Se añade `marcarPendienteAsociar` a los métodos y se aclara que los mensajes a `BaseDatos` representan consultas | Profesor (2.3) | `AdaptadorStripe` forma parte de la capa de integración | Hecho |
+| Cap. 6, capa de integración | Se indica que contiene los adaptadores de pagos y de mensajería | Coherencia con la Vista 4 | Ninguno | Hecho |
+| Cap. 6, «Cómo se consiguen las propiedades de calidad» (nueva) | Tabla con seis propiedades y su mecanismo: disponibilidad de la conciliación, reintentos, registro de fallos, recuperación sin duplicados, rendimiento asíncrono y operaciones síncronas | Profesor (2.4): la separación en capas no garantiza esas propiedades | Enlaza con `EjecucionProceso`, `EJECUCION_PROCESO`, las restricciones `UNIQUE`, NFR-09, NFR-11 y RB-23 | Hecho |
+| Cap. 6, rendimiento | Se indica qué operaciones van en segundo plano (facturas del día 1, PDF, envíos, consulta de pagos) y cuáles son síncronas | Profesor (2.4) | Ninguno | Hecho |
+| Cabecera | Se corrige el formato de la lista de integrantes y se quita un espacio al final de la fecha | Corrección | Ninguno | Hecho |
+| Cap. 7 (Scrum) y 8 (Conclusiones) | Sin cambios de contenido | Profesor (2.5): comprobar las imágenes de Planning y Retrospective | Ninguno | Pendiente: revisar en el PDF final que las capturas se leen bien |
+| Cap. 3, consulta de baja con deuda | Falta describir la consulta que detecta facturas pendientes y qué operaciones quedan prohibidas | Profesor (2.1) | IN-05 e IN-06 cubren las operaciones prohibidas, pero no la consulta | Pendiente |
+| Cap. 2, hipótesis Q-01 y Q-04 | Falta explicar cómo cambiarían los artefactos si la respuesta del cliente fuese distinta | Profesor (2.6) | Afectaría a IN-03 a IN-06, CU-12 y CU-17 | Pendiente |
+| Cap. 1, número de vistas | El capítulo 1 sigue diciendo «una vista general y tres vistas de detalle», pero el capítulo 4 ya habla de cuatro | Coherencia entre capítulos | Corregir la frase del capítulo 1 | Pendiente |
+| Alcance de la Entrega 3. | El capítulo 1 dice que la implementación queda fuera de esta entrega, pero el informe ya incluye una Vista 4 y patrones «de la Entrega 3» | Coherencia con el alcance declarado | Decidir si se presentan como parte de la Entrega 2 o como avance | Pendiente |
+| Cap. 4, recuento de clases | Se mantienen «40 clases» y se suman 17 nuevas, pero la tabla de vistas no indica a qué vista pertenece cada total | Claridad | Ninguno | Pendiente |
+| Repositorio, `entrega2/informe.md` | El archivo del zip es una versión intermedia que no coincide con ninguna de las dos (conserva «(nuevo)» en el capítulo 2) | Coherencia del repositorio | Sustituirlo por `informe.md` antes de entregar | Pendiente |
+| Repositorio, `cambios_entrega1.md` | El archivo adjunto conserva la tabla antigua de pendientes, sin Q-04 y con las hipótesis anteriores | Coherencia con el capítulo 2 | Actualizarlo con los cambios de las filas de Q-01 a Q-14 | Pendiente |
