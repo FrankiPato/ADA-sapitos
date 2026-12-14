@@ -23,7 +23,7 @@
 **Tablero:** https://trello.com/b/zpkoY104/%F0%9F%9B%A0%EF%B8%8F-sprint-para-entrega-3
 
 ### Sprint Planning
-![Tablero en Sprint Planning 1](ADA-sapitos/tablero/Sprintplanning1.png) 
+![Tablero en Sprint Planning 1](tablero/Sprintplanning1.png) 
 ![Tablero en Sprint Planning 2](tablero/Sprintplanning2.png) 
 
 ### Sprint Retrospective
