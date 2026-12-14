@@ -74,21 +74,21 @@ La navegación está dividida en cuatro diagramas de estados para que se puedan 
 - Después de "/" va la respuesta del sistema.
 - Las flechas que vuelven a la misma pantalla son errores o validaciones que no cambian de pantalla.
 
-**3.1. Navegación general** ([fuente](../sources/navegacion_general.puml)). Cubre el acceso, el menú lateral y qué rol ve cada opción.
+**3.1. Navegación general** ([fuente](../sources/Diseño_Interfaz_sources/navegacion_general.puml)). Cubre el acceso, el menú lateral y qué rol ve cada opción.
 
-![Navegación general](../diagrams/navegacion_general.png)
+![Navegación general](../diagrams/Diseño_Interfaz_diagrams/navegacion_general.png)
 
-**3.2. Clientes y suscripciones** ([fuente](../sources/navegacion_clientes.puml)).
+**3.2. Clientes y suscripciones** ([fuente](../sources/Diseño_Interfaz_sources/navegacion_clientes.puml)).
 
-![Navegación de clientes](../diagrams/navegacion_clientes.png)
+![Navegación de clientes](../diagrams/Diseño_Interfaz_diagrams/navegacion_clientes.png)
 
-**3.3. Facturas y cobros** ([fuente](../sources/navegacion_facturas.puml)).
+**3.3. Facturas y cobros** ([fuente](../sources/Diseño_Interfaz_sources/navegacion_facturas.puml)).
 
-![Navegación de facturas](../diagrams/navegacion_facturas.png)
+![Navegación de facturas](../diagrams/Diseño_Interfaz_diagrams/navegacion_facturas.png)
 
-**3.4. Aprobaciones, administración y sistema** ([fuente](../sources/navegacion_administracion.puml)).
+**3.4. Aprobaciones, administración y sistema** ([fuente](../sources/Diseño_Interfaz_sources/navegacion_administracion.puml)).
 
-![Navegación de administración](../diagrams/navegacion_administracion.png)
+![Navegación de administración](../diagrams/Diseño_Interfaz_diagrams/navegacion_administracion.png)
 
 **Reglas que valen para todas las pantallas:**
 - **Acceso por URL.** Si un usuario escribe la dirección de una pantalla o de un elemento para el que no tiene permiso (otro rol o un cliente no asignado), se muestra "No tienes permiso para ver esta página" y el enlace para volver a la pantalla de trabajo (FR-08, NFR-15).
